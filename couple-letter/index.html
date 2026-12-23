@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>우리의 100일 💌 · 연애 기념일 웹페이지 데모</title>
+<meta name="description" content="함께한 날을 자동으로 세는 D-day, 편지 봉투 애니메이션, 추억 타임라인, 미니 퀴즈가 담긴 100일·1주년 기념 웹페이지 데모.">
+<style>
+  :root {
+    --cream: #FFF9F3;
+    --peach: #FFD4C2;
+    --peach-deep: #E89987;
+    --rose: #F4B8C3;
+    --ink: #6E4E4C;
+    --ink-soft: #A68884;
+    --gold: #D8A46B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 14px 12px 34px;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 8%, #FFE5D8 0 24%, transparent 46%),
+      radial-gradient(circle at 90% 22%, #FCE0E6 0 20%, transparent 42%),
+      radial-gradient(circle at 82% 92%, #FFF0D8 0 24%, transparent 46%),
+      linear-gradient(170deg, #FFF9F3 0%, #FFF1E9 55%, #FDF3EE 100%);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app {
+    width: 100%; max-width: 390px; margin: 0 auto;
+    padding: 16px 15px 22px; border-radius: 30px;
+    background: rgba(255,255,255,.8);
+    border: 1.5px solid #F6DAD0;
+    box-shadow: 0 18px 44px rgba(216,152,135,.18), inset 0 1px 0 #fff;
+    backdrop-filter: blur(8px);
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { margin: 0; font-size: 19px; color: #C77C74; letter-spacing: -.5px; }
+  h1 small { display: block; margin-top: 3px; font-size: 10px; font-weight: 500; color: var(--ink-soft); }
+  .toggles { display: flex; gap: 6px; }
+  .tog {
+    padding: 7px 9px; border-radius: 11px; border: 1px solid #F2D2C8;
+    background: #FFF9F5; font-family: inherit; font-size: 10px; font-weight: 800;
+    color: #B47E78; cursor: pointer; white-space: nowrap;
+  }
+  .tog.off { opacity: .5; }
+  .tog:active { transform: scale(.95); }
+
+  /* ① D-day */
+  .dday {
+    margin-top: 14px; padding: 18px 16px 15px; border-radius: 22px; text-align: center;
+    background: linear-gradient(145deg, #FFE3D6, #FCE6E9 60%, #FFF4E6);
+    border: 1.5px solid #F5CFC6; position: relative; overflow: hidden;
+  }
+  .dday::before {
+    content: '♡'; position: absolute; right: 12px; top: 6px;
+    font-size: 64px; color: rgba(255,255,255,.45); pointer-events: none;
+  }
+  .dday-label { font-size: 11px; font-weight: 800; color: #B97D79; letter-spacing: .5px; }
+  #ddayMain { margin: 4px 0 2px; font-size: 38px; font-weight: 900; color: #C46E6B; letter-spacing: -1.5px; line-height: 1.15; }
+  #ddaySub { margin: 0; font-size: 11px; color: #A97F7B; font-weight: 700; }
+  .start-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; font-size: 10px; color: #B5908B; }
+  .start-row input {
+    padding: 4px 7px; border-radius: 8px; border: 1px solid #F0CFC6;
+    background: rgba(255,255,255,.85); font-family: inherit; font-size: 11px; color: var(--ink);
+  }
+
+  .section-title { display: flex; align-items: center; gap: 7px; margin: 20px 2px 10px; font-size: 14px; font-weight: 900; color: #C77C74; }
+  .section-title span { font-size: 11px; font-weight: 600; color: var(--ink-soft); }
+
+  /* ② 봉투 */
+  .envelope-area { display: grid; justify-items: center; padding: 86px 0 4px; }
+  .envelope {
+    position: relative; width: 250px; height: 168px; cursor: pointer;
+    perspective: 900px; -webkit-tap-highlight-color: transparent;
+  }
+  .env-back {
+    position: absolute; inset: 0; border-radius: 14px;
+    background: #F6C4B8; border: 1.5px solid #EAB0A2;
+    box-shadow: 0 12px 24px rgba(216,152,135,.24);
+  }
+  .letter {
+    position: absolute; left: 16px; right: 16px; top: 22px; height: 132px;
+    padding: 13px 15px; border-radius: 10px; text-align: left;
+    background: #FFFDF9; border: 1px solid #F2D9CE;
+    box-shadow: 0 3px 10px rgba(180,130,118,.12);
+    transform: translateY(0); transition: transform .75s cubic-bezier(.22,1,.36,1) .18s;
+    z-index: 2;
+  }
+  .letter p { margin: 0; font-size: 11px; line-height: 1.6; color: #8A6560; }
+  .letter .sign { margin-top: 5px; text-align: right; font-size: 10px; font-weight: 800; color: #C77C74; }
+  .envelope.open .letter { transform: translateY(-112px); }
+  .env-front {
+    position: absolute; inset: 0; z-index: 3; border-radius: 14px;
+    background: linear-gradient(160deg, #FFDCCE, #F7C4B9);
+    border: 1.5px solid #EAB0A2; overflow: hidden; pointer-events: none;
+  }
+  .env-front::before, .env-front::after {
+    content: ''; position: absolute; bottom: 0; width: 0; height: 0;
+    border-left: 125px solid transparent; border-right: 125px solid transparent;
+  }
+  .env-front::before { left: 0; border-bottom: 92px solid #FBD0C2; }
+  .env-front::after  { right: 0; border-bottom: 92px solid #F9C9BC; }
+  .env-flap {
+    position: absolute; top: 0; left: 0; right: 0; height: 96px; z-index: 4;
+    transform-origin: top center; transform-style: preserve-3d;
+    transition: transform .55s ease; pointer-events: none;
+  }
+  .env-flap::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    border-left: 125px solid transparent; border-right: 125px solid transparent;
+    border-top: 96px solid #FFE0D2;
+    filter: drop-shadow(0 3px 4px rgba(196,126,114,.14));
+  }
+  .envelope.open .env-flap { transform: rotateX(180deg); z-index: 1; }
+  .seal {
+    position: absolute; left: 50%; top: 72px; transform: translateX(-50%); z-index: 5;
+    width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 18px; color: #fff;
+    background: linear-gradient(145deg, #F1A4A0, #D98286);
+    box-shadow: 0 4px 10px rgba(196,110,110,.3);
+    transition: opacity .25s, transform .25s;
+  }
+  .envelope.open .seal { opacity: 0; transform: translateX(-50%) scale(.5); }
+  .env-hint { margin-top: 12px; font-size: 11px; color: var(--ink-soft); text-align: center; }
+  .letter-full {
+    display: none; margin-top: 12px; padding: 16px 17px; border-radius: 20px;
+    background: #FFFDF9; border: 1.5px solid #F5DCD2; font-size: 12px; line-height: 1.9; color: #7C5B57;
+  }
+  .letter-full.show { display: block; animation: fadeUp .45s ease; }
+  .letter-full .sign { margin-top: 10px; text-align: right; font-weight: 900; color: #C77C74; }
+  .close-letter {
+    margin-top: 8px; width: 100%; padding: 9px; border: 0; border-radius: 12px;
+    background: #FBEDE5; color: #B47E78; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ③ 타임라인 */
+  .timeline { position: relative; padding-left: 26px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 2px;
+    background: linear-gradient(#FFD0C0, #F4B8C3);
+  }
+  .tl-item { position: relative; padding: 10px 13px; margin-bottom: 9px; border-radius: 16px; background: #FFF9F5; border: 1px solid #F5DED5; }
+  .tl-item::before {
+    content: ''; position: absolute; left: -23px; top: 16px; width: 12px; height: 12px;
+    border-radius: 50%; background: #F0A79F; border: 2.5px solid #fff;
+    box-shadow: 0 0 0 1.5px #F5C8BE;
+  }
+  .tl-date { font-size: 10px; font-weight: 800; color: #D08C82; letter-spacing: .3px; }
+  .tl-title { margin: 2px 0 3px; font-size: 13px; font-weight: 900; color: #8C5E59; }
+  .tl-desc { margin: 0; font-size: 11px; line-height: 1.55; color: var(--ink-soft); }
+
+  /* ④ 퀴즈 */
+  .quiz-box { padding: 15px; border-radius: 20px; background: linear-gradient(160deg, #FFF9F5, #FFF2EC); border: 1.5px solid #F5DAD0; }
+  .q-progress { font-size: 10px; font-weight: 800; color: #C78A81; }
+  .q-text { margin: 7px 0 12px; font-size: 15px; font-weight: 900; color: #8C5E59; line-height: 1.45; }
+  .opts { display: grid; gap: 8px; }
+  .opt {
+    padding: 12px 13px; border-radius: 14px; border: 1.5px solid #F2D5CB;
+    background: #fff; font-family: inherit; font-size: 13px; font-weight: 700;
+    color: var(--ink); text-align: left; cursor: pointer; transition: all .16s;
+  }
+  .opt:active { transform: scale(.98); }
+  .opt.correct { background: #E8F6EC; border-color: #A9D9B8; color: #3F7C57; }
+  .opt.wrong { background: #FDE9E7; border-color: #F0B2AC; color: #B65C58; }
+  .q-feedback { margin: 10px 0 0; font-size: 11px; font-weight: 700; color: #C77C74; min-height: 18px; }
+  .q-next {
+    display: none; margin-top: 9px; width: 100%; padding: 11px; border: 0; border-radius: 13px;
+    background: linear-gradient(90deg, #F1A8A0, #E8B39B); color: #fff;
+    font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer;
+  }
+  .q-next.show { display: block; }
+  .quiz-done { display: none; text-align: center; padding: 10px 4px; }
+  .quiz-done.show { display: block; }
+  .quiz-done .score { font-size: 34px; font-weight: 900; color: #C46E6B; }
+  .quiz-done p { margin: 4px 0 12px; font-size: 12px; color: var(--ink-soft); }
+
+  .footer-note { margin: 20px 0 0; text-align: center; font-size: 10px; color: #C0A19B; }
+
+  /* 전체 목록으로 돌아가기 */
+  .back-home {
+    display: inline-flex; align-items: center; gap: 4px;
+    width: fit-content; margin-bottom: 10px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: rgba(255,255,255,.92);
+    border: 1.5px solid #ffd0e4;
+    color: #d96a9c;
+    font-size: 12px; font-weight: 800;
+    font-family: inherit;
+    text-decoration: none;
+    box-shadow: 0 3px 10px rgba(244,116,168,.18);
+    transition: transform .15s, background .15s;
+  }
+  .back-home:hover { background: #fff1f8; transform: translateY(-1px); }
+</style>
+</head>
+<body>
+<main class="app">
+  <a class="back-home" href="../" aria-label="전체 목록으로 돌아가기">← 목록으로</a>
+  <header>
+    <h1>💌 우리의 작은 기록<small>100일 · 1주년 기념 데모</small></h1>
+    <div class="toggles">
+      <button id="bgmBtn" class="tog off">🎵 BGM 꺼짐</button>
+      <button id="sfxBtn" class="tog">🔔 효과음</button>
+    </div>
+  </header>
+
+  <section class="dday">
+    <div class="dday-label">함께 걸어온 시간</div>
+    <div id="ddayMain">D+100</div>
+    <p id="ddaySub">1주년까지 D-265일 💗</p>
+    <div class="start-row">
+      <label for="startDate">시작한 날</label>
+      <input id="startDate" type="date">
+    </div>
+  </section>
+
+  <h2 class="section-title">💌 우리에게 전하는 편지 <span>탭해서 열어보세요</span></h2>
+  <section class="envelope-area">
+    <div id="envelope" class="envelope" role="button" tabindex="0" aria-label="편지 봉투 열기">
+      <div class="env-back"></div>
+      <div class="letter">
+        <p>오늘도 곁에 있어줘서 고마워.<br>작은 순간들까지 전부 기억하고 있어 🩷</p>
+        <div class="sign">— 늘 네 편인 나</div>
+      </div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal">♡</div>
+    </div>
+    <p id="envHint" class="env-hint">봉투를 톡! 누르면 편지가 열려요 ✨</p>
+    <div id="letterFull" class="letter-full">
+      사랑하는 우리에게,<br><br>
+      100일이라는 시간이 이렇게 따뜻하게 쌓일 줄은 몰랐어요. 함께 웃었던 소소한 순간, 서로를 기다려 준 저녁, 아무 말 없이 걸어도 편했던 산책까지… 전부 다 좋아해요.<br><br>
+      앞으로의 1주년, 그다음 수많은 계절도 오늘처럼 천천히, 오래오래 함께 걷고 싶어요. 늘 고마워, 그리고 사랑해 🤍
+      <div class="sign">— 늘 네 편인 나 ❣</div>
+      <button id="closeLetter" class="close-letter">💌 편지 다시 닫기</button>
+    </div>
+  </section>
+
+  <h2 class="section-title">🗓 우리 추억 타임라인 <span>4개의 순간</span></h2>
+  <section class="timeline">
+    <div class="tl-item"><div class="tl-date">DAY 1 · 처음</div><div class="tl-title">🌷 처음 마주친 날</div><p class="tl-desc">우연한 인사가 시작이었어요. 그날 이후 하루가 조금씩 달라졌습니다.</p></div>
+    <div class="tl-item"><div class="tl-date">DAY 21 · 첫 데이트</div><div class="tl-title">☕ 커피와 긴 산책</div><p class="tl-desc">커피 한 잔 들고 오래 걸었던 그 저녁, 웃음이 끊이지 않았어요.</p></div>
+    <div class="tl-item"><div class="tl-date">DAY 58 · 첫 여행</div><div class="tl-title">✈️ 함께한 작은 여행</div><p class="tl-desc">낯선 길도 옆이니까 든든했어요. 사진 속 두 사람이 아직도 제일 예뻐요.</p></div>
+    <div class="tl-item"><div class="tl-date">DAY 100 · 오늘</div><div class="tl-title">💗 100일의 오늘</div><p class="tl-desc">매일이 조금씩 더 좋아졌어요. 앞으로도 우리답게 계속 함께해요.</p></div>
+  </section>
+
+  <h2 class="section-title">🎯 상대방 취향 맞히기 <span>3문제</span></h2>
+  <section class="quiz-box">
+    <div id="quizPlay">
+      <div id="qProgress" class="q-progress">QUESTION 1 / 3</div>
+      <div id="qText" class="q-text"></div>
+      <div id="qOpts" class="opts"></div>
+      <p id="qFeedback" class="q-feedback"></p>
+      <button id="qNext" class="q-next">다음 질문 →</button>
+    </div>
+    <div id="quizDone" class="quiz-done">
+      <div id="qScore" class="score">3 / 3</div>
+      <p id="qMessage"></p>
+      <button id="qRetry" class="q-next show">↻ 다시 풀기</button>
+    </div>
+  </section>
+
+  <p class="footer-note">우리의 100일 기념 데모 · 시작일을 바꾸면 D-day가 자동으로 계산돼요 🩷</p>
+</main>
+
+<script>
+(() => {
+  const START_KEY = 'couple-anniversary-start';
+  const QUIZ = [
+    { q: '상대방이 가장 좋아하는 음료는?', opts: ['아이스 아메리카노', '달콤한 딸기 라떼', '따뜻한 핫초코'], ans: 0 },
+    { q: '둘이 함께 있으면 제일 좋아하는 건?', opts: ['영화관에서 영화 보기', '동네 산책하며 수다 떨기', '집에서 같이 뒹굴기'], ans: 1 },
+    { q: '기분이 좋을 때 상대방이 먼저 하는 말은?', opts: ['“고마워”', '“사랑해”', '“오늘 뭐 먹지?”'], ans: 2 }
+  ];
+
+  const ddayMain = document.getElementById('ddayMain');
+  const ddaySub = document.getElementById('ddaySub');
+  const startDate = document.getElementById('startDate');
+  const envelope = document.getElementById('envelope');
+  const envHint = document.getElementById('envHint');
+  const letterFull = document.getElementById('letterFull');
+  const bgmBtn = document.getElementById('bgmBtn');
+  const sfxBtn = document.getElementById('sfxBtn');
+
+  let audioCtx = null, bgmOn = false, sfxOn = true, bgmTimer = null, bgmStep = 0;
+
+  function ensureAudio() {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function tone(f, dur, vol, type = 'sine', delay = 0) {
+    try {
+      const ac = ensureAudio(), t = ac.currentTime + delay;
+      const osc = ac.createOscillator(), gain = ac.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + .02);
+      gain.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      osc.connect(gain).connect(ac.destination);
+      osc.start(t); osc.stop(t + dur + .03);
+    } catch (e) {}
+  }
+  const sfxOpen = () => { if (!sfxOn) return; [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, .05, 'sine', i * .09)); };
+  const sfxGood = () => { if (!sfxOn) return; tone(660, .14, .06); tone(990, .22, .05, 'sine', .09); };
+  const sfxBad  = () => { if (!sfxOn) return; tone(350, .16, .05); tone(280, .2, .04, 'sine', .1); };
+
+  const BGM_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
+                     523.25, 659.25, 783.99, 1046.5, 880.00, 783.99, 659.25, 587.33];
+  function bgmTick() {
+    if (!bgmOn) return;
+    const n = BGM_NOTES[bgmStep % BGM_NOTES.length];
+    tone(n, .62, .022, 'sine');
+    if (bgmStep % 4 === 0) tone(n / 4, .9, .018, 'triangle');
+    bgmStep++;
+  }
+  bgmBtn.addEventListener('click', () => {
+    bgmOn = !bgmOn;
+    bgmBtn.classList.toggle('off', !bgmOn);
+    bgmBtn.textContent = bgmOn ? '🎵 BGM 켜짐' : '🎵 BGM 꺼짐';
+    if (bgmOn) { ensureAudio(); bgmTick(); bgmTimer = setInterval(bgmTick, 480); }
+    else { clearInterval(bgmTimer); bgmTimer = null; }
+  });
+  sfxBtn.addEventListener('click', () => {
+    sfxOn = !sfxOn;
+    sfxBtn.classList.toggle('off', !sfxOn);
+    sfxBtn.textContent = sfxOn ? '🔔 효과음' : '🔕 무음';
+  });
+
+  // ① D-day 자동 카운터
+  function parseDate(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function updateDday() {
+    const start = parseDate(startDate.value);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.floor((today - start) / 86400000);
+    const day = Math.max(0, days);
+    ddayMain.textContent = `D+${day}`;
+    if (day < 365) ddaySub.textContent = `1주년까지 D-${365 - day}일 💗`;
+    else if (day === 365) ddaySub.textContent = '오늘은 1주년! 축하해요 🎉';
+    else ddaySub.textContent = `1주년을 지나 ${day - 365}일 더 함께했어요 💗`;
+  }
+  const savedStart = (() => { try { return localStorage.getItem(START_KEY); } catch (e) { return null; } })();
+  if (savedStart && /^\d{4}-\d{2}-\d{2}$/.test(savedStart)) startDate.value = savedStart;
+  else {
+    const d = new Date(); d.setDate(d.getDate() - 100);
+    startDate.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  startDate.addEventListener('change', () => {
+    try { localStorage.setItem(START_KEY, startDate.value); } catch (e) {}
+    updateDday();
+  });
+  updateDday();
+  setInterval(updateDday, 60 * 60 * 1000);
+
+  // ② 봉투 애니메이션
+  function toggleEnvelope() {
+    const open = envelope.classList.toggle('open');
+    envHint.textContent = open ? '편지가 열렸어요 💌 아래에서 천천히 읽어보세요' : '봉투를 톡! 누르면 편지가 열려요 ✨';
+    letterFull.classList.toggle('show', open);
+    if (open) sfxOpen();
+  }
+  envelope.addEventListener('click', toggleEnvelope);
+  envelope.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleEnvelope(); }
+  });
+  document.getElementById('closeLetter').addEventListener('click', () => {
+    if (envelope.classList.contains('open')) toggleEnvelope();
+  });
+
+  // ④ 취향 퀴즈 3문제
+  const qPlay = document.getElementById('quizPlay');
+  const qDone = document.getElementById('quizDone');
+  const qProgress = document.getElementById('qProgress');
+  const qText = document.getElementById('qText');
+  const qOpts = document.getElementById('qOpts');
+  const qFeedback = document.getElementById('qFeedback');
+  const qNext = document.getElementById('qNext');
+  let qi = 0, qScore = 0, answered = false;
+
+  function renderQuiz() {
+    qPlay.style.display = '';
+    qDone.classList.remove('show');
+    const item = QUIZ[qi];
+    qProgress.textContent = `QUESTION ${qi + 1} / ${QUIZ.length}`;
+    qText.textContent = item.q;
+    qOpts.innerHTML = '';
+    answered = false;
+    qFeedback.textContent = '';
+    qNext.classList.remove('show');
+    item.opts.forEach((opt, idx) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        if (answered) return;
+        answered = true;
+        const ok = idx === item.ans;
+        if (ok) { qScore++; sfxGood(); b.classList.add('correct'); qFeedback.textContent = '✨ 정답! 나를 잘 알고 있네요 💗'; }
+        else { sfxBad(); b.classList.add('wrong'); qOpts.children[item.ans].classList.add('correct'); qFeedback.textContent = `아쉬워요~ 정답은 “${item.opts[item.ans]}”였어요 🩷`; }
+        qNext.textContent = qi + 1 < QUIZ.length ? '다음 질문 →' : '결과 보기 ✨';
+        qNext.classList.add('show');
+      });
+      qOpts.appendChild(b);
+    });
+  }
+  qNext.addEventListener('click', () => {
+    if (qi + 1 < QUIZ.length) { qi++; renderQuiz(); }
+    else {
+      qPlay.style.display = 'none';
+      qDone.classList.add('show');
+      document.getElementById('qScore').textContent = `${qScore} / ${QUIZ.length}`;
+      document.getElementById('qMessage').textContent =
+        qScore === 3 ? '완벽해요! 우리 사이 100점 만점 💗' :
+        qScore === 2 ? '거의 다 맞혔어요~ 조금만 더 알아가요 ✨' :
+        '앞으로 더 많이 알아갈 시간이 많아요 🩷';
+      if (qScore === 3) sfxGood();
+    }
+  });
+  document.getElementById('qRetry').addEventListener('click', () => { qi = 0; qScore = 0; renderQuiz(); });
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
