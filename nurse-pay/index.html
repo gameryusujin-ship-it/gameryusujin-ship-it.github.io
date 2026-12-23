@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>간호사 3교대 급여 계산기 🩷</title>
+<style>
+  :root {
+    --pink: #ff9ec4;
+    --pink-deep: #e86fa4;
+    --lavender: #d6c4ff;
+    --sky: #bedfff;
+    --mint: #b6efdc;
+    --ink: #6b4c63;
+    --ink-soft: #a2859b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 18px 14px 30px;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 12%, #ffe1ef 0 22%, transparent 45%),
+      radial-gradient(circle at 90% 10%, #e6ddff 0 20%, transparent 42%),
+      radial-gradient(circle at 85% 90%, #d9f1ff 0 22%, transparent 45%),
+      linear-gradient(135deg, #fff0f7 0%, #f5ecff 50%, #eaf7ff 100%);
+  }
+  .app {
+    max-width: 940px; margin: 0 auto; padding: 22px 22px 20px;
+    border-radius: 32px; background: rgba(255,255,255,.88);
+    border: 2px solid #ffd7e8;
+    box-shadow: 0 18px 48px rgba(214,139,180,.2), inset 0 1px 0 #fff;
+    backdrop-filter: blur(10px);
+  }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 21px; color: #d96a9c; letter-spacing: -.5px; }
+  h1 small { display: block; margin-top: 4px; font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+  .head-btns { display: flex; gap: 7px; }
+  .mini-btn {
+    border: 1.5px solid #ffd3e6; background: #fff7fb; color: #b56691;
+    border-radius: 12px; padding: 8px 12px; font-size: 11px; font-weight: 700;
+    font-family: inherit; cursor: pointer; white-space: nowrap;
+  }
+  .mini-btn:active { transform: scale(.96); }
+
+  .compare-bar {
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    margin: 15px 0; padding: 12px 16px; border-radius: 18px; text-align: center;
+    background: linear-gradient(90deg, #fff0f7, #f3ecff 55%, #eaf6ff);
+    border: 1.5px solid #ffd9ea; font-size: 13px; font-weight: 800; color: #d96a9c;
+  }
+  .compare-bar .sub { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } .app { padding: 18px 14px; } }
+
+  .hospital {
+    padding: 15px; border-radius: 24px; background: #fff9fc; border: 1.5px solid #ffe3ef;
+  }
+  .hospital.b { border-color: #e2d7ff; background: #fbf9ff; }
+  .h-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .h-title { font-size: 15px; font-weight: 900; color: #d96a9c; display: flex; align-items: center; gap: 7px; }
+  .hospital.b .h-title { color: #9a7ad6; }
+  .tag {
+    width: 26px; height: 26px; display: grid; place-items: center; border-radius: 9px;
+    background: linear-gradient(135deg, #ff9ec4, #d8b4ff); color: #fff; font-size: 13px;
+  }
+  .hospital.b .tag { background: linear-gradient(135deg, #b9ddff, #cdb8ff); }
+  .days-sum { font-size: 10px; font-weight: 700; color: var(--ink-soft); }
+  .days-sum.warn { color: #e86fa4; }
+
+  label { display: block; font-size: 11px; font-weight: 700; color: var(--ink-soft); margin-bottom: 4px; }
+  input[type="number"], input[type="text"] {
+    width: 100%; padding: 9px 10px; border-radius: 12px; font-size: 16px; font-family: inherit;
+    border: 1.5px solid #ffdceb; background: #fff; color: var(--ink); outline: none;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input:focus { border-color: #ff9ec4; box-shadow: 0 0 0 3px rgba(255,158,196,.18); }
+  .field { margin-bottom: 10px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .row4 label { text-align: center; font-size: 10px; }
+  .row4 input { text-align: center; padding: 8px 4px; }
+  .won-input { position: relative; }
+  .won-input input { padding-left: 26px; }
+  .won-input::before {
+    content: '₩'; position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 14px; color: #c79cb5; pointer-events: none;
+  }
+
+  .result { margin-top: 13px; padding: 13px; border-radius: 18px; background: #fff; border: 1.5px solid #ffe6f0; }
+  .hospital.b .result { border-color: #e4daff; }
+  .big3 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .big-item { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+  .big-item span { font-size: 11px; color: var(--ink-soft); }
+  .big-item strong { font-size: 21px; letter-spacing: -.5px; color: #d96a9c; font-variant-numeric: tabular-nums; }
+  .big-item.hi strong { font-size: 25px; }
+  .big-item.net strong { color: #9a7ad6; }
+  .big-item.hour strong { color: #5aa9c9; font-size: 20px; }
+  .divide { height: 1px; background: #ffe9f2; margin: 2px 0; }
+  .detail { margin-top: 9px; font-size: 11px; color: var(--ink-soft); line-height: 1.75; }
+  .detail div { display: flex; justify-content: space-between; gap: 8px; }
+  .detail b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .bar-wrap { margin-top: 10px; }
+  .bar-label { font-size: 10px; color: var(--ink-soft); margin-bottom: 4px; }
+  .bar { height: 8px; border-radius: 99px; background: #ffeef5; overflow: hidden; }
+  .bar > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ff9ec4, #d8b4ff); transition: width .3s; }
+  .hospital.b .bar { background: #f0ecff; }
+  .hospital.b .bar > div { background: linear-gradient(90deg, #a9d9ff, #cdb8ff); }
+
+  .notes {
+    margin-top: 16px; padding: 12px 15px; border-radius: 18px;
+    background: #fff7fb; border: 1.5px dashed #ffd7e8;
+    font-size: 11px; color: var(--ink-soft); line-height: 1.7;
+  }
+  .notes strong { color: #d96a9c; }
+  /* 전체 목록으로 돌아가기 */
+  .back-home {
+    display: inline-flex; align-items: center; gap: 4px;
+    width: fit-content; margin-bottom: 10px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: rgba(255,255,255,.92);
+    border: 1.5px solid #ffd0e4;
+    color: #d96a9c;
+    font-size: 12px; font-weight: 800;
+    font-family: inherit;
+    text-decoration: none;
+    box-shadow: 0 3px 10px rgba(244,116,168,.18);
+    transition: transform .15s, background .15s;
+  }
+  .back-home:hover { background: #fff1f8; transform: translateY(-1px); }
+</style>
+</head>
+<body>
+<main class="app">
+  <a class="back-home" href="../" aria-label="전체 목록으로 돌아가기">← 목록으로</a>
+  <header>
+    <h1>🩷 간호사 3교대 급여 계산기<small>병원 A / B 조건을 나란히 비교해 보세요</small></h1>
+    <div class="head-btns">
+      <button id="copyAB" class="mini-btn">A → B 복사</button>
+      <button id="swap" class="mini-btn">A ↔ B 교체</button>
+    </div>
+  </header>
+
+  <div id="compareBar" class="compare-bar"></div>
+
+  <div class="grid">
+    <section class="hospital a" id="cardA">
+      <div class="h-head">
+        <div class="h-title"><span class="tag">A</span> 병원 A 조건</div>
+        <div class="days-sum" id="daysA"></div>
+      </div>
+      <div class="field">
+        <label>기본급 (월)</label>
+        <div class="won-input"><input type="number" min="0" step="10000" data-h="0" data-k="base"></div>
+      </div>
+      <div class="field">
+        <label>근무 일수 (D / E / N / O)</label>
+        <div class="row4">
+          <div><label>D 데이</label><input type="number" min="0" max="31" data-h="0" data-k="d"></div>
+          <div><label>E 이브닝</label><input type="number" min="0" max="31" data-h="0" data-k="e"></div>
+          <div><label>N 나이트</label><input type="number" min="0" max="31" data-h="0" data-k="n"></div>
+          <div><label>O 오프</label><input type="number" min="0" max="31" data-h="0" data-k="o"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>이브닝 수당 (1회)</label><div class="won-input"><input type="number" min="0" step="1000" data-h="0" data-k="ePay"></div></div>
+        <div class="field"><label>나이트 수당 (1회)</label><div class="won-input"><input type="number" min="0" step="1000" data-h="0" data-k="nPay"></div></div>
+      </div>
+      <div class="field"><label>주말 근무 횟수 (휴일 50% 가산 자동)</label><input type="number" min="0" max="31" data-h="0" data-k="weekend"></div>
+      <div class="result" id="res0"></div>
+    </section>
+
+    <section class="hospital b" id="cardB">
+      <div class="h-head">
+        <div class="h-title"><span class="tag">B</span> 병원 B 조건</div>
+        <div class="days-sum" id="daysB"></div>
+      </div>
+      <div class="field">
+        <label>기본급 (월)</label>
+        <div class="won-input"><input type="number" min="0" step="10000" data-h="1" data-k="base"></div>
+      </div>
+      <div class="field">
+        <label>근무 일수 (D / E / N / O)</label>
+        <div class="row4">
+          <div><label>D 데이</label><input type="number" min="0" max="31" data-h="1" data-k="d"></div>
+          <div><label>E 이브닝</label><input type="number" min="0" max="31" data-h="1" data-k="e"></div>
+          <div><label>N 나이트</label><input type="number" min="0" max="31" data-h="1" data-k="n"></div>
+          <div><label>O 오프</label><input type="number" min="0" max="31" data-h="1" data-k="o"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>이브닝 수당 (1회)</label><div class="won-input"><input type="number" min="0" step="1000" data-h="1" data-k="ePay"></div></div>
+        <div class="field"><label>나이트 수당 (1회)</label><div class="won-input"><input type="number" min="0" step="1000" data-h="1" data-k="nPay"></div></div>
+      </div>
+      <div class="field"><label>주말 근무 횟수 (휴일 50% 가산 자동)</label><input type="number" min="0" max="31" data-h="1" data-k="weekend"></div>
+      <div class="result" id="res1"></div>
+    </section>
+  </div>
+
+  <div class="notes">
+    <strong>계산 기준</strong> · 1근무 = 8시간, 기본급에 월 209시간 포함 가정<br>
+    <strong>주말 수당</strong> = 기본급 ÷ 209 × 50% × 주말 근무 횟수 (휴일근로 50% 가산 자동 반영)<br>
+    <strong>공제 추정</strong> = 국민연금 4.5% · 건강보험 3.545% · 장기요양 0.459% · 고용보험 0.9% + 소득세·지방소득세 간이 추정<br>
+    실제 실수령액은 부양가족·비과세 수당·원천징수 조건에 따라 달라질 수 있어요 🩷
+  </div>
+</main>
+
+<script>
+(() => {
+  const HRS_PER_SHIFT = 8, BASE_HOURS = 209;
+  const defaults = [
+    { base: 3200000, d: 10, e: 6, n: 6, o: 8, ePay: 15000, nPay: 25000, weekend: 4 },
+    { base: 3450000, d: 12, e: 5, n: 5, o: 8, ePay: 12000, nPay: 22000, weekend: 3 }
+  ];
+  const data = defaults.map(x => ({ ...x }));
+  const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+
+  function calc(x) {
+    const base = Math.max(0, Number(x.base) || 0);
+    const e = Math.max(0, Number(x.e) || 0);
+    const n = Math.max(0, Number(x.n) || 0);
+    const d = Math.max(0, Number(x.d) || 0);
+    const shifts = d + e + n;
+    const hours = shifts * HRS_PER_SHIFT;
+
+    const eTotal = e * Math.max(0, Number(x.ePay) || 0);
+    const nTotal = n * Math.max(0, Number(x.nPay) || 0);
+    const weekendExtra = Math.max(0, Number(x.weekend) || 0) * (base / BASE_HOURS * 0.5);
+    const allowances = eTotal + nTotal + weekendExtra;
+    const gross = base + allowances;
+
+    const pension = gross * 0.045;
+    const health = gross * 0.03545;
+    const care = health * 0.1295;
+    const employment = gross * 0.009;
+    const insurance = pension + health + care + employment;
+    const taxable = Math.max(0, gross - insurance);
+
+    // 월 과세표준 간이 누진세 (기본공제 월 환산 125,000원 반영)
+    const taxBase = Math.max(0, taxable - 125000);
+    let incomeTax = 0;
+    if (taxBase <= 1500000) incomeTax = taxBase * 0.06;
+    else if (taxBase <= 3830000) incomeTax = taxBase * 0.15 - 105000;
+    else if (taxBase <= 7330000) incomeTax = taxBase * 0.24 - 450000;
+    else incomeTax = taxBase * 0.35 - 1213000;
+    const localTax = incomeTax * 0.1;
+    const totalTax = incomeTax + localTax;
+    const net = Math.max(0, gross - insurance - totalTax);
+    const netHourly = hours > 0 ? net / hours : 0;
+    const grossHourly = hours > 0 ? gross / hours : 0;
+
+    return { base, shifts, hours, eTotal, nTotal, weekendExtra, allowances, gross, insurance, totalTax, net, netHourly, grossHourly };
+  }
+
+  function render() {
+    const r = data.map(calc);
+    let maxNet = Math.max(r[0].net, r[1].net, 1);
+
+    r.forEach((v, i) => {
+      const box = document.getElementById('res' + i);
+      box.innerHTML = `
+        <div class="big3">
+          <div class="big-item"><span>세전 급여</span><strong>${won(v.gross)}</strong></div>
+          <div class="divide"></div>
+          <div class="big-item hi net"><span>대략 실수령액</span><strong>${won(v.net)}</strong></div>
+          <div class="big-item hour"><span>실질 시급 (실수령 ÷ ${v.hours}h)</span><strong>${v.hours ? won(v.netHourly) : '—'}</strong></div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-label">실수령액 비교</div>
+          <div class="bar"><div style="width:${(v.net / maxNet * 100).toFixed(1)}%"></div></div>
+        </div>
+        <div class="detail">
+          <div><span>기본급</span><b>${won(v.base)}</b></div>
+          <div><span>이브닝 ${data[i].e}회</span><b>+${won(v.eTotal)}</b></div>
+          <div><span>나이트 ${data[i].n}회</span><b>+${won(v.nTotal)}</b></div>
+          <div><span>주말 가산 ${data[i].weekend}회</span><b>+${won(v.weekendExtra)}</b></div>
+          <div><span>4대보험 추정</span><b>-${won(v.insurance)}</b></div>
+          <div><span>소득세·지방세 추정</span><b>-${won(v.totalTax)}</b></div>
+          <div><span>세전 시급</span><b>${v.hours ? won(v.grossHourly) : '—'}</b></div>
+        </div>
+      `;
+      const totalDays = (Number(data[i].d) || 0) + (Number(data[i].e) || 0) + (Number(data[i].n) || 0) + (Number(data[i].o) || 0);
+      const daysEl = document.getElementById('days' + (i === 0 ? 'A' : 'B'));
+      daysEl.textContent = `총 ${totalDays}일 · 근무 ${v.shifts}교대`;
+      daysEl.classList.toggle('warn', totalDays !== 30 && totalDays !== 31);
+    });
+
+    const diffNet = r[0].net - r[1].net;
+    const diffHour = r[0].netHourly - r[1].netHourly;
+    const bar = document.getElementById('compareBar');
+    if (Math.abs(diffNet) < 1) {
+      bar.innerHTML = `🤝 두 병원의 예상 실수령액이 거의 같아요!`;
+    } else {
+      const win = diffNet > 0 ? 'A' : 'B';
+      const dN = Math.abs(diffNet), dH = Math.abs(diffHour);
+      bar.innerHTML = `✨ 예상 실수령액은 <strong>병원 ${win}</strong>이 <strong>${won(dN)}</strong> 더 높아요` +
+        `<span class="sub">실질 시급 차이 ${won(dH)}/시간 · 근무시간 A ${r[0].hours}h / B ${r[1].hours}h</span>`;
+    }
+  }
+
+  document.querySelectorAll('input[data-h]').forEach(input => {
+    input.value = data[Number(input.dataset.h)][input.dataset.k];
+    input.addEventListener('input', () => {
+      const h = Number(input.dataset.h), k = input.dataset.k;
+      data[h][k] = input.value === '' ? 0 : Math.max(0, Number(input.value) || 0);
+      render();
+    });
+  });
+
+  function syncInputs() {
+    document.querySelectorAll('input[data-h]').forEach(input => {
+      input.value = data[Number(input.dataset.h)][input.dataset.k];
+    });
+    render();
+  }
+
+  document.getElementById('copyAB').addEventListener('click', () => {
+    data[1] = { ...data[0] };
+    syncInputs();
+  });
+  document.getElementById('swap').addEventListener('click', () => {
+    const tmp = { ...data[0] }; data[0] = { ...data[1] }; data[1] = tmp;
+    syncInputs();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

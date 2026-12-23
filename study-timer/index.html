@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국시 D-29 뽀모도로 공부 타이머 🩷</title>
+<style>
+  :root {
+    --pink: #ff9ec4;
+    --pink-deep: #e86fa4;
+    --lavender: #d6c4ff;
+    --sky: #bedfff;
+    --mint: #b6efdc;
+    --ink: #6b4c63;
+    --ink-soft: #a2859b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 15%, #ffe1ef 0 22%, transparent 45%),
+      radial-gradient(circle at 90% 12%, #e6ddff 0 20%, transparent 42%),
+      radial-gradient(circle at 84% 90%, #d9f1ff 0 22%, transparent 45%),
+      linear-gradient(135deg, #fff0f7 0%, #f5ecff 50%, #eaf7ff 100%);
+    overflow-x: hidden;
+  }
+  .deco { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .deco span { position: absolute; border-radius: 50%; opacity: .5; animation: float 10s ease-in-out infinite; }
+  .deco span:nth-child(1) { width: 84px; height: 84px; left: 5%; top: 70%; background: #ffd8ea; }
+  .deco span:nth-child(2) { width: 46px; height: 46px; right: 8%; top: 26%; background: #dcd2ff; animation-delay: -3s; }
+  .deco span:nth-child(3) { width: 32px; height: 32px; left: 17%; top: 12%; background: #d2ecff; animation-delay: -6s; }
+  .deco span:nth-child(4) { width: 64px; height: 64px; right: 11%; bottom: 8%; background: #d4f4e9; animation-delay: -2s; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+
+  .card {
+    position: relative;
+    width: min(440px, 100%);
+    padding: 20px 22px 18px;
+    border-radius: 32px;
+    background: rgba(255, 255, 255, .88);
+    border: 2px solid #ffd7e8;
+    box-shadow: 0 18px 48px rgba(214, 139, 180, .22), inset 0 1px 0 #fff;
+    backdrop-filter: blur(10px);
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { margin: 0; font-size: 20px; color: #d96a9c; letter-spacing: -.5px; }
+  h1 small { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+  .icon-btn {
+    flex: none; width: 36px; height: 36px; border-radius: 13px;
+    border: 1.5px solid #ffd3e6; background: #fff7fb; font-size: 16px; cursor: pointer;
+    transition: transform .15s, background .15s;
+  }
+  .icon-btn:hover { transform: translateY(-2px); background: #ffeaf4; }
+  .icon-btn:active { transform: scale(.94); }
+
+  .dday {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 14px 0 12px; padding: 11px 15px;
+    border-radius: 18px;
+    background: linear-gradient(90deg, #fff0f7, #f2ebff 60%, #eaf6ff);
+    border: 1.5px solid #ffd7e8;
+  }
+  .dday-left span { display: block; font-size: 10px; color: var(--ink-soft); }
+  .dday-left strong { font-size: 13px; color: var(--ink); }
+  .dday-right {
+    font-size: 20px; font-weight: 900; letter-spacing: -.5px;
+    background: linear-gradient(90deg, #e86fa4, #9a7ad6);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab {
+    flex: 1; padding: 9px 6px; border-radius: 15px;
+    border: 1.5px solid #ffe0ee; background: #fff9fc;
+    font-family: inherit; font-size: 12px; font-weight: 700; color: var(--ink-soft);
+    cursor: pointer; transition: all .18s;
+  }
+  .tab.active {
+    background: linear-gradient(90deg, #ffb3d2, #d8b4ff);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 6px 16px rgba(244, 116, 168, .28);
+  }
+  .tab.break.active {
+    background: linear-gradient(90deg, #a9d9ff, #b6efdc);
+    box-shadow: 0 6px 16px rgba(138, 198, 240, .3);
+  }
+
+  .ring-wrap { position: relative; width: 268px; height: 268px; margin: 2px auto 10px; }
+  svg.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: #ffe9f2; stroke-width: 12; }
+  .ring-fg {
+    fill: none; stroke-width: 12; stroke-linecap: round;
+    stroke: url(#gradFocus); transition: stroke-dashoffset .25s linear;
+  }
+  .ring-center {
+    position: absolute; inset: 0; display: grid; place-content: center; justify-items: center;
+    text-align: center; pointer-events: none;
+  }
+  #mascot { width: 68px; height: 68px; filter: drop-shadow(0 4px 7px rgba(233,140,181,.28)); animation: bob 3.2s ease-in-out infinite; }
+  #mascot.cheer { animation: cheer .6s ease-in-out 3; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes cheer { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-12px) rotate(-7deg); } 70% { transform: translateY(-8px) rotate(7deg); } }
+  #time {
+    margin-top: 2px; font-size: 46px; font-weight: 900; letter-spacing: -1px;
+    color: #d96a9c; font-variant-numeric: tabular-nums; line-height: 1.05;
+  }
+  body.break-mode #time { color: #6eaee6; }
+  #modeLabel { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+  #message { min-height: 17px; margin: 0 0 10px; text-align: center; font-size: 12px; color: var(--pink-deep); }
+
+  .controls { display: flex; gap: 9px; justify-content: center; }
+  .btn {
+    border: 0; padding: 12px 26px; border-radius: 99px;
+    background: linear-gradient(90deg, #ff9ec4, #d8b4ff); color: #fff;
+    font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(244, 116, 168, .35); transition: transform .15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: scale(.95); }
+  .btn.soft {
+    background: #fff; color: #9a7ad6; border: 1.5px solid #e2d7ff;
+    box-shadow: 0 4px 12px rgba(154, 122, 214, .12); padding: 12px 20px;
+  }
+
+  .record {
+    margin-top: 16px; padding: 13px 14px; border-radius: 20px;
+    background: linear-gradient(180deg, #fff7fb, #fff); border: 1.5px solid #ffe0ee;
+  }
+  .record-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+  .record-head strong { font-size: 13px; color: var(--ink); }
+  .record-head span { font-size: 10px; color: var(--ink-soft); }
+  .rec-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 9px; }
+  .rec-stat { padding: 8px; border-radius: 14px; text-align: center; background: #fff; border: 1.5px solid #ffe6f0; }
+  .rec-stat:nth-child(2) { border-color: #e2d7ff; }
+  .rec-stat span { display: block; font-size: 10px; color: var(--ink-soft); }
+  .rec-stat strong { font-size: 19px; color: var(--pink-deep); }
+  .rec-stat:nth-child(2) strong { color: #9a7ad6; }
+  #log { list-style: none; margin: 0; padding: 0; max-height: 112px; overflow-y: auto; }
+  #log li {
+    display: flex; justify-content: space-between; gap: 8px;
+    padding: 5px 4px; font-size: 11px; color: var(--ink-soft);
+    border-top: 1px dashed #ffe1ee;
+  }
+  #log li:first-child { border-top: 0; }
+  #log li b { color: #d96a9c; font-weight: 700; }
+  #log .empty { justify-content: center; border: 0; padding: 8px; }
+  /* 전체 목록으로 돌아가기 */
+  .back-home {
+    display: inline-flex; align-items: center; gap: 4px;
+    width: fit-content; margin-bottom: 10px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: rgba(255,255,255,.92);
+    border: 1.5px solid #ffd0e4;
+    color: #d96a9c;
+    font-size: 12px; font-weight: 800;
+    font-family: inherit;
+    text-decoration: none;
+    box-shadow: 0 3px 10px rgba(244,116,168,.18);
+    transition: transform .15s, background .15s;
+  }
+  .back-home:hover { background: #fff1f8; transform: translateY(-1px); }
+</style>
+</head>
+<body>
+<div class="deco"><span></span><span></span><span></span><span></span></div>
+
+<main class="card">
+  <a class="back-home" href="../" aria-label="전체 목록으로 돌아가기">← 목록으로</a>
+  <header>
+    <h1>🎀 국시 D-29 뽀모도로 공부 타이머<small>25분 집중 · 5분 휴식 뽀모도로</small></h1>
+    <button id="sound" class="icon-btn" title="차임벨 켜기/끄기" aria-label="차임벨 켜기/끄기">🔔</button>
+  </header>
+
+  <section class="dday">
+    <div class="dday-left"><span>국시까지 남은 날</span><strong id="examDate">시험일 2027.01.21</strong></div>
+    <div class="dday-right" id="dday">D-29</div>
+  </section>
+
+  <div class="tabs">
+    <button id="tabFocus" class="tab active">💗 집중 25분</button>
+    <button id="tabBreak" class="tab break">🍵 휴식 5분</button>
+  </div>
+
+  <div class="ring-wrap">
+    <svg class="ring" viewBox="0 0 268 268" aria-hidden="true">
+      <defs>
+        <linearGradient id="gradFocus" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff9ec4"/><stop offset="1" stop-color="#c8a8ff"/>
+        </linearGradient>
+        <linearGradient id="gradBreak" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#a9d9ff"/><stop offset="1" stop-color="#a2e6d3"/>
+        </linearGradient>
+      </defs>
+      <circle class="ring-bg" cx="134" cy="134" r="116"/>
+      <circle id="ringFg" class="ring-fg" cx="134" cy="134" r="116"/>
+    </svg>
+    <div class="ring-center">
+      <svg id="mascot" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M44 22c4-9 16-11 22-4-6 2-10 6-11 11" fill="#fff5fa" stroke="#f7b7d4" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M76 22c-4-9-16-11-22-4 6 2 10 6 11 11" fill="#fff5fa" stroke="#f7b7d4" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="60" cy="19" r="6" fill="#ff9ec4" stroke="#f7b7d4" stroke-width="2"/>
+        <rect x="20" y="28" width="80" height="72" rx="36" fill="#ffe8f2" stroke="#f7b7d4" stroke-width="3"/>
+        <path d="M32 42c6-8 16-11 24-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+        <ellipse cx="44" cy="65" rx="4.5" ry="6" fill="#6b4c63"/>
+        <ellipse cx="76" cy="65" rx="4.5" ry="6" fill="#6b4c63"/>
+        <circle cx="45.5" cy="62.5" r="1.7" fill="#fff"/>
+        <circle cx="77.5" cy="62.5" r="1.7" fill="#fff"/>
+        <ellipse cx="33" cy="74" rx="8" ry="4.5" fill="#ffa8cb" opacity=".65"/>
+        <ellipse cx="87" cy="74" rx="8" ry="4.5" fill="#ffa8cb" opacity=".65"/>
+        <path d="M54 76q6 7 12 0" fill="none" stroke="#6b4c63" stroke-width="2.8" stroke-linecap="round"/>
+      </svg>
+      <div id="time">25:00</div>
+      <div id="modeLabel">집중 시간 💗</div>
+    </div>
+  </div>
+
+  <p id="message">오늘도 차근차근 해볼까요? ✨</p>
+
+  <div class="controls">
+    <button id="toggle" class="btn">▶ 시작하기</button>
+    <button id="reset" class="btn soft">↻ 초기화</button>
+  </div>
+
+  <section class="record">
+    <div class="record-head"><strong>📖 오늘의 공부 기록</strong><span id="todayDate"></span></div>
+    <div class="rec-stats">
+      <div class="rec-stat"><span>완료한 집중 세션</span><strong id="sessCount">0회</strong></div>
+      <div class="rec-stat"><span>총 집중 시간</span><strong id="sessMinutes">0분</strong></div>
+    </div>
+    <ul id="log"></ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  const FOCUS_SEC = 25 * 60, BREAK_SEC = 5 * 60;
+  const EXAM = { y: 2027, m: 1, d: 21 };
+  const LOG_KEY = 'ddukki-study-sessions';
+  const CIRC = 2 * Math.PI * 116;
+
+  const timeEl = document.getElementById('time');
+  const modeEl = document.getElementById('modeLabel');
+  const ringFg = document.getElementById('ringFg');
+  const toggleBtn = document.getElementById('toggle');
+  const resetBtn = document.getElementById('reset');
+  const tabFocus = document.getElementById('tabFocus');
+  const tabBreak = document.getElementById('tabBreak');
+  const msgEl = document.getElementById('message');
+  const mascot = document.getElementById('mascot');
+  const soundBtn = document.getElementById('sound');
+  const ddayEl = document.getElementById('dday');
+  const examDateEl = document.getElementById('examDate');
+  const todayDateEl = document.getElementById('todayDate');
+  const sessCountEl = document.getElementById('sessCount');
+  const sessMinutesEl = document.getElementById('sessMinutes');
+  const logEl = document.getElementById('log');
+
+  ringFg.style.strokeDasharray = CIRC;
+
+  let mode = 'focus';
+  let remaining = FOCUS_SEC;
+  let running = false;
+  let endAt = 0;
+  let timerId = null;
+  let soundOn = true;
+  let audioCtx = null;
+
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function loadRecord() {
+    try {
+      const data = JSON.parse(localStorage.getItem(LOG_KEY) || 'null');
+      if (data && data.date === todayKey() && Array.isArray(data.sessions)) return data;
+    } catch (e) {}
+    return { date: todayKey(), sessions: [] };
+  }
+
+  let record = loadRecord();
+
+  function saveRecord() {
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(record)); } catch (e) {}
+  }
+
+  function renderRecord() {
+    if (record.date !== todayKey()) record = loadRecord();
+    const n = record.sessions.length;
+    const mins = record.sessions.reduce((s, x) => s + x.minutes, 0);
+    sessCountEl.textContent = n + '회';
+    sessMinutesEl.textContent = mins + '분';
+    todayDateEl.textContent = todayKey().replace(/-/g, '.');
+    logEl.innerHTML = '';
+    if (!n) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = '아직 완료한 세션이 없어요 🩷';
+      logEl.appendChild(li);
+      return;
+    }
+    record.sessions.slice().reverse().slice(0, 8).forEach((s, i) => {
+      const li = document.createElement('li');
+      const left = document.createElement('span');
+      left.innerHTML = `<b>${record.sessions.length - i}교시</b> · ${s.minutes}분 집중`;
+      const right = document.createElement('span');
+      right.textContent = s.time;
+      li.appendChild(left); li.appendChild(right);
+      logEl.appendChild(li);
+    });
+  }
+
+  function updateDday() {
+    const now = new Date();
+    const exam = new Date(EXAM.y, EXAM.m - 1, EXAM.d);
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = Math.round((exam - today) / 86400000);
+    ddayEl.textContent = diff > 0 ? 'D-' + diff : diff === 0 ? 'D-Day ✨' : '국시 완료! 🎉';
+    examDateEl.textContent = `시험일 ${EXAM.y}.${String(EXAM.m).padStart(2, '0')}.${String(EXAM.d).padStart(2, '0')}`;
+  }
+
+  function bell(freq, delay, vol, dur) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime + delay;
+      [1, 2.01].forEach((mul, idx) => {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq * mul, t);
+        gain.gain.setValueAtTime(.0001, t);
+        gain.gain.linearRampToValueAtTime(vol / (idx + 1.4), t + .015);
+        gain.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + dur + .02);
+      });
+    } catch (e) {}
+  }
+
+  function playFocusChime() {
+    [659.25, 783.99, 987.77, 1318.51].forEach((f, i) => bell(f, i * 0.15, 0.09, 0.8));
+    bell(1567.98, 0.62, 0.045, 1.0);
+  }
+  function playBreakChime() {
+    [783.99, 1046.5, 1318.51].forEach((f, i) => bell(f, i * 0.14, 0.07, 0.65));
+  }
+
+  function fmt(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function render() {
+    const total = mode === 'focus' ? FOCUS_SEC : BREAK_SEC;
+    timeEl.textContent = fmt(remaining);
+    ringFg.style.strokeDashoffset = CIRC * (1 - remaining / total);
+    ringFg.style.stroke = mode === 'focus' ? 'url(#gradFocus)' : 'url(#gradBreak)';
+    modeEl.textContent = mode === 'focus' ? '집중 시간 💗' : '휴식 시간 🍵';
+    toggleBtn.textContent = running ? '⏸ 일시정지' : (remaining < total ? '▶ 이어하기' : '▶ 시작하기');
+    tabFocus.classList.toggle('active', mode === 'focus');
+    tabBreak.classList.toggle('active', mode === 'break');
+    document.body.classList.toggle('break-mode', mode === 'break');
+  }
+
+  function stopTimer() {
+    running = false;
+    clearInterval(timerId);
+    timerId = null;
+  }
+
+  function tick() {
+    remaining = Math.max(0, (endAt - Date.now()) / 1000);
+    render();
+    if (remaining <= 0) complete();
+  }
+
+  function start() {
+    if (running) return;
+    if (remaining <= 0) remaining = mode === 'focus' ? FOCUS_SEC : BREAK_SEC;
+    running = true;
+    endAt = Date.now() + remaining * 1000;
+    timerId = setInterval(tick, 120);
+    render();
+  }
+
+  function pause() {
+    stopTimer();
+    remaining = Math.max(0, (endAt - Date.now()) / 1000);
+    render();
+  }
+
+  function complete() {
+    stopTimer();
+    const wasFocus = mode === 'focus';
+    if (wasFocus) {
+      if (record.date !== todayKey()) record = loadRecord();
+      const d = new Date();
+      record.sessions.push({ minutes: 25, time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` });
+      saveRecord();
+      renderRecord();
+      playFocusChime();
+      mascot.classList.remove('cheer'); void mascot.offsetWidth; mascot.classList.add('cheer');
+      mode = 'break';
+      remaining = BREAK_SEC;
+      msgEl.textContent = '수고했어요! 이제 5분 휴식해요 🩷✨';
+    } else {
+      playBreakChime();
+      mode = 'focus';
+      remaining = FOCUS_SEC;
+      msgEl.textContent = '잘 쉬었어요~ 다시 집중해볼까요? 💗';
+    }
+    render();
+  }
+
+  function switchMode(next) {
+    if (mode === next) return;
+    stopTimer();
+    mode = next;
+    remaining = next === 'focus' ? FOCUS_SEC : BREAK_SEC;
+    msgEl.textContent = next === 'focus' ? '집중 모드예요! 화이팅 💗' : '휴식 모드예요~ 천천히 숨 고르세요 🍵';
+    render();
+  }
+
+  toggleBtn.addEventListener('click', () => running ? pause() : start());
+  resetBtn.addEventListener('click', () => {
+    stopTimer();
+    remaining = mode === 'focus' ? FOCUS_SEC : BREAK_SEC;
+    msgEl.textContent = '타이머를 초기화했어요 🩷';
+    render();
+  });
+  tabFocus.addEventListener('click', () => switchMode('focus'));
+  tabBreak.addEventListener('click', () => switchMode('break'));
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔔' : '🔕';
+  });
+
+  updateDday();
+  renderRecord();
+  render();
+  setInterval(updateDday, 60 * 60 * 1000);
+})();
+</script>
+</body>
+</html>

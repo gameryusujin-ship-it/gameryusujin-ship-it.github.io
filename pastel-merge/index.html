@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파스텔 젤리 합치기 🍬</title>
+<style>
+  :root {
+    --pink: #ff9ec4;
+    --pink-deep: #e86fa4;
+    --lavender: #d6c4ff;
+    --sky: #bedfff;
+    --ink: #6b4c63;
+    --ink-soft: #a2859b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 15%, #ffe1ef 0 22%, transparent 45%),
+      radial-gradient(circle at 90% 12%, #e6ddff 0 20%, transparent 42%),
+      radial-gradient(circle at 85% 90%, #d9f1ff 0 22%, transparent 45%),
+      linear-gradient(135deg, #fff0f7 0%, #f5ecff 50%, #eaf7ff 100%);
+    overflow-x: hidden;
+  }
+  .deco { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .deco span { position: absolute; border-radius: 50%; opacity: .5; animation: float 10s ease-in-out infinite; }
+  .deco span:nth-child(1) { width: 84px; height: 84px; left: 5%; top: 70%; background: #ffd8ea; }
+  .deco span:nth-child(2) { width: 48px; height: 48px; right: 8%; top: 26%; background: #dcd2ff; animation-delay: -3s; }
+  .deco span:nth-child(3) { width: 34px; height: 34px; left: 18%; top: 12%; background: #d2ecff; animation-delay: -6s; }
+  .deco span:nth-child(4) { width: 66px; height: 66px; right: 12%; bottom: 8%; background: #d4f4e9; animation-delay: -2s; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+
+  .card {
+    position: relative;
+    width: min(460px, 100%);
+    padding: 20px 20px 16px;
+    border-radius: 32px;
+    background: rgba(255, 255, 255, .88);
+    border: 2px solid #ffd7e8;
+    box-shadow: 0 18px 48px rgba(214, 139, 180, .22), inset 0 1px 0 #fff;
+    backdrop-filter: blur(10px);
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { margin: 0; font-size: 21px; color: #d96a9c; letter-spacing: -.5px; }
+  h1 small { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+  .icon-btn {
+    flex: none; width: 36px; height: 36px; border-radius: 13px;
+    border: 1.5px solid #ffd3e6; background: #fff7fb; font-size: 16px; cursor: pointer;
+    transition: transform .15s, background .15s;
+  }
+  .icon-btn:hover { transform: translateY(-2px); background: #ffeaf4; }
+  .icon-btn:active { transform: scale(.94); }
+
+  .hud { display: grid; grid-template-columns: 1fr 1fr auto; gap: 9px; margin: 14px 0 12px; align-items: stretch; }
+  .pill {
+    padding: 8px 10px; border-radius: 18px; text-align: center;
+    background: linear-gradient(180deg, #fff4fa, #fff); border: 1.5px solid #ffe0ee;
+  }
+  .pill:nth-child(2) { border-color: #e2d7ff; background: linear-gradient(180deg, #f8f4ff, #fff); }
+  .pill span { display: block; font-size: 10px; color: var(--ink-soft); }
+  .pill strong { display: block; margin-top: 1px; font-size: 20px; color: var(--pink-deep); font-variant-numeric: tabular-nums; }
+  .pill:nth-child(2) strong { color: #9a7ad6; }
+  .next-box {
+    display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 7px;
+    border-radius: 18px; border: 1.5px solid #d9ebff; background: linear-gradient(180deg, #f2f9ff, #fff);
+  }
+  .next-box span { font-size: 10px; color: var(--ink-soft); }
+  #nextCanvas { width: 46px; height: 46px; display: block; }
+
+  .board-wrap { position: relative; }
+  canvas#game {
+    display: block; width: 100%; height: auto; touch-action: none; cursor: pointer;
+    border-radius: 24px; border: 2px solid #ffe1ee;
+    background: linear-gradient(180deg, #fff5fb 0%, #f5efff 58%, #eaf6ff 100%);
+    box-shadow: inset 0 2px 14px rgba(232, 165, 200, .16);
+  }
+  .overlay {
+    position: absolute; inset: 0; border-radius: 24px;
+    display: grid; place-content: center; justify-items: center; gap: 11px;
+    text-align: center; padding: 24px;
+    background: rgba(255, 245, 250, .84); backdrop-filter: blur(4px);
+    transition: opacity .25s;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .overlay h2 { margin: 0; font-size: 23px; color: #d96a9c; }
+  .overlay p { margin: 0; font-size: 12px; color: var(--ink-soft); line-height: 1.6; }
+  .result { display: flex; gap: 12px; margin: 2px 0; }
+  .result div {
+    min-width: 90px; padding: 9px 14px; border-radius: 18px;
+    background: #fff; border: 1.5px solid #ffe0ee;
+  }
+  .result span { display: block; font-size: 10px; color: var(--ink-soft); }
+  .result strong { font-size: 24px; color: var(--pink-deep); }
+  .badge {
+    display: none; padding: 5px 14px; border-radius: 99px;
+    background: linear-gradient(90deg, #ffb3d2, #d7c0ff); color: #fff;
+    font-size: 11px; font-weight: 800; box-shadow: 0 4px 12px rgba(244, 116, 168, .3);
+  }
+  .badge.show { display: inline-block; }
+  .btn {
+    border: 0; padding: 12px 28px; border-radius: 99px;
+    background: linear-gradient(90deg, #ff9ec4, #d8b4ff); color: #fff;
+    font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(244, 116, 168, .35); transition: transform .15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: scale(.95); }
+
+  footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .tip { margin: 0; font-size: 11px; color: var(--ink-soft); line-height: 1.4; }
+  #restart { padding: 9px 18px; font-size: 13px; }
+  /* 전체 목록으로 돌아가기 */
+  .back-home {
+    display: inline-flex; align-items: center; gap: 4px;
+    width: fit-content; margin-bottom: 10px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: rgba(255,255,255,.92);
+    border: 1.5px solid #ffd0e4;
+    color: #d96a9c;
+    font-size: 12px; font-weight: 800;
+    font-family: inherit;
+    text-decoration: none;
+    box-shadow: 0 3px 10px rgba(244,116,168,.18);
+    transition: transform .15s, background .15s;
+  }
+  .back-home:hover { background: #fff1f8; transform: translateY(-1px); }
+</style>
+</head>
+<body>
+<div class="deco"><span></span><span></span><span></span><span></span></div>
+
+<main class="card">
+  <a class="back-home" href="../" aria-label="전체 목록으로 돌아가기">← 목록으로</a>
+  <header>
+    <h1>🍬 파스텔 젤리 합치기<small>같은 모양끼리 톡! 합쳐봐요</small></h1>
+    <button id="sound" class="icon-btn" title="소리 켜기/끄기" aria-label="소리 켜기/끄기">🔔</button>
+  </header>
+
+  <section class="hud">
+    <div class="pill"><span>✨ 점수</span><strong id="score">0</strong></div>
+    <div class="pill"><span>👑 최고 기록</span><strong id="best">0</strong></div>
+    <div class="next-box"><span>다음<br>젤리</span><canvas id="nextCanvas" width="92" height="92"></canvas></div>
+  </section>
+
+  <div class="board-wrap">
+    <canvas id="game" width="380" height="520" aria-label="파스텔 젤리 합치기 게임"></canvas>
+    <div id="overlay" class="overlay">
+      <div style="font-size:32px">🩷🍬🩷</div>
+      <h2 id="ovTitle">젤리 파티 시작!</h2>
+      <p id="ovDesc">마우스나 손가락으로 위치를 정하고 톡 눌러 떨어뜨려요.<br>같은 모양이 만나면 찰지게 합쳐져요 ✨</p>
+      <div id="ovResult" class="result" style="display:none">
+        <div><span>이번 점수</span><strong id="ovScore">0</strong></div>
+        <div><span>최고 기록</span><strong id="ovBest">0</strong></div>
+      </div>
+      <div id="ovBadge" class="badge">✨ 새 기록 달성! ✨</div>
+      <button id="startBtn" class="btn">시작하기 ♡</button>
+    </div>
+  </div>
+
+  <footer>
+    <p class="tip">💡 선 위까지 쌓이면 끝!<br>큰 젤리를 만들어보세요 🍉</p>
+    <button id="restart" class="btn">↻ 다시 하기</button>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const W = 380, H = 520, WALL = 10, FLOOR = H - 10, DANGER_Y = 88, SPAWN_Y = 42;
+  const BEST_KEY = 'pastel-merge-best';
+  const GRAVITY = 1450, REST = 0.16, WALL_REST = 0.22, FLOOR_REST = 0.18;
+  const FIXED_DT = 1 / 120, DROP_COOLDOWN = 0.45;
+  const MERGE_SCORE = [0, 2, 4, 8, 14, 22, 34, 50, 72, 100, 140, 500];
+
+  // 여쿨 파스텔 젤리 11단계: 단계마다 색과 모양(잎사귀 수)이 달라요
+  const TIERS = [
+    { r: 16,  a: '#ffb3d2', b: '#ff8ebb', lobes: 0,  amp: 0,    name: '체리' },
+    { r: 22,  a: '#ffc6e0', b: '#ff9bc8', lobes: 3,  amp: 0.09, name: '딸기' },
+    { r: 28,  a: '#e9c7ff', b: '#cfa5ff', lobes: 4,  amp: 0.09, name: '포도' },
+    { r: 35,  a: '#c4dcff', b: '#9bc4ff', lobes: 5,  amp: 0.09, name: '블루베리' },
+    { r: 43,  a: '#bdeee0', b: '#8edbc5', lobes: 6,  amp: 0.085,name: '멜론' },
+    { r: 52,  a: '#ffd4e6', b: '#ffabc9', lobes: 7,  amp: 0.08, name: '복숭아' },
+    { r: 62,  a: '#d9cbff', b: '#bca4ff', lobes: 8,  amp: 0.075,name: '라벤더' },
+    { r: 73,  a: '#bfe4ff', b: '#95c9ff', lobes: 9,  amp: 0.07, name: '소다' },
+    { r: 85,  a: '#ffc2dc', b: '#ff94be', lobes: 10, amp: 0.065,name: '벚꽃' },
+    { r: 98,  a: '#d3e8ff', b: '#a8ceff', lobes: 11, amp: 0.06, name: '구름' },
+    { r: 112, a: '#ffb6d5', b: '#ff83b6', lobes: 12, amp: 0.05, name: '수박젤리' }
+  ];
+  const SPAWN_WEIGHTS = [26, 24, 20, 15, 10, 5];
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const nextCanvas = document.getElementById('nextCanvas');
+  const nctx = nextCanvas.getContext('2d');
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  nextCanvas.width = 92 * DPR; nextCanvas.height = 92 * DPR;
+  nctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const scoreEl = document.getElementById('score');
+  const bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay');
+  const ovTitle = document.getElementById('ovTitle');
+  const ovDesc = document.getElementById('ovDesc');
+  const ovResult = document.getElementById('ovResult');
+  const ovScore = document.getElementById('ovScore');
+  const ovBest = document.getElementById('ovBest');
+  const ovBadge = document.getElementById('ovBadge');
+  const startBtn = document.getElementById('startBtn');
+  const restartBtn = document.getElementById('restart');
+  const soundBtn = document.getElementById('sound');
+
+  let best = 0;
+  try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
+  bestEl.textContent = best;
+
+  let bodies = [], particles = [], floats = [], nextId = 1;
+  let score = 0, playing = false, over = false;
+  let currentTier = 0, nextTier = 0, dropX = W / 2, cooldown = 0, dangerTimer = 0;
+  let lastTime = 0, accumulator = 0;
+  let soundOn = true, audioCtx = null, lastThud = 0;
+
+  function pickTier() {
+    const total = SPAWN_WEIGHTS.reduce((s, v) => s + v, 0);
+    let x = Math.random() * total;
+    for (let i = 0; i < SPAWN_WEIGHTS.length; i++) {
+      x -= SPAWN_WEIGHTS[i];
+      if (x <= 0) return i;
+    }
+    return 0;
+  }
+
+  function tone(freqFrom, freqTo, dur, vol, type = 'sine', delay = 0) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqFrom, t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, freqTo), t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function playPlop() {
+    tone(340, 175, 0.11, 0.07, 'sine');
+    tone(620, 300, 0.06, 0.025, 'triangle', 0.01);
+  }
+
+  function playThud(strength) {
+    const now = performance.now();
+    if (now - lastThud < 75) return;
+    lastThud = now;
+    const v = Math.min(0.075, 0.012 + strength * 0.00008);
+    tone(175 + Math.random() * 35, 82, 0.09, v, 'sine');
+    tone(420, 240, 0.045, v * 0.3, 'triangle');
+  }
+
+  // 찰진 젤리 합치기 효과음: 팽! 하고 올라가는 бloop + 통통한 Dynamics
+  function playSquish(tier) {
+    const base = 240 + tier * 42;
+    tone(base * 0.72, base * 1.55, 0.16, 0.11, 'sine');
+    tone(base * 1.1, base * 2.1, 0.12, 0.045, 'triangle', 0.025);
+    tone(base * 0.5, base * 0.75, 0.2, 0.06, 'sine', 0.01);
+  }
+
+  function playOver() {
+    tone(520, 340, 0.25, 0.07, 'sine');
+    tone(390, 240, 0.35, 0.06, 'sine', 0.16);
+  }
+
+  function makeBody(tier, x, y, vx = 0, vy = 0) {
+    const cfg = TIERS[tier];
+    return {
+      id: nextId++, tier, x, y, vx, vy,
+      r: cfg.r,
+      mass: cfg.r * cfg.r,
+      squash: 0, squashAngle: 0,
+      born: performance.now(),
+      merged: false,
+      wobble: Math.random() * Math.PI * 2
+    };
+  }
+
+  function addSquash(b, angle, strength) {
+    const amt = Math.min(0.42, strength / 900);
+    if (amt > b.squash) { b.squash = amt; b.squashAngle = angle; }
+  }
+
+  function burst(x, y, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const sp = 70 + Math.random() * 150;
+      particles.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40,
+        r: 3 + Math.random() * 5, color, life: 0.55 + Math.random() * 0.3, maxLife: 0.85
+      });
+    }
+  }
+
+  function floatText(x, y, text, color) {
+    floats.push({ x, y, text, color, life: 0.85 });
+  }
+
+  function merge(a, b) {
+    a.merged = b.merged = true;
+    const nx = (a.x + b.x) / 2;
+    const ny = (a.y + b.y) / 2;
+    const vx = (a.vx + b.vx) / 2;
+    const vy = (a.vy + b.vy) / 2;
+    const next = a.tier + 1;
+
+    if (next >= TIERS.length) {
+      score += MERGE_SCORE[TIERS.length];
+      burst(nx, ny, '#ff9ec4', 28);
+      burst(nx, ny, '#d6c4ff', 18);
+      floatText(nx, ny, '+' + MERGE_SCORE[TIERS.length] + ' 🍉', '#e86fa4');
+      playSquish(10);
+    } else {
+      const nb = makeBody(next, nx, ny, vx, vy - 90);
+      nb.squash = 0.36;
+      bodies.push(nb);
+      score += MERGE_SCORE[next];
+      burst(nx, ny, TIERS[next].a, 12 + next);
+      floatText(nx, ny - 12, '+' + MERGE_SCORE[next], next >= 6 ? '#9a7ad6' : '#e86fa4');
+      playSquish(next);
+    }
+    scoreEl.textContent = score;
+  }
+
+  function stepPhysics(dt) {
+    for (const b of bodies) {
+      b.vy += GRAVITY * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.squash *= Math.pow(0.015, dt);
+      b.wobble += dt * 1.8;
+    }
+
+    // 벽 & 바닥
+    for (const b of bodies) {
+      if (b.x - b.r < WALL) {
+        b.x = WALL + b.r;
+        if (b.vx < 0) { addSquash(b, 0, -b.vx); b.vx = -b.vx * WALL_REST; }
+      } else if (b.x + b.r > W - WALL) {
+        b.x = W - WALL - b.r;
+        if (b.vx > 0) { addSquash(b, 0, b.vx); b.vx = -b.vx * WALL_REST; }
+      }
+      if (b.y + b.r > FLOOR) {
+        b.y = FLOOR - b.r;
+        if (b.vy > 0) { addSquash(b, Math.PI / 2, b.vy); if (b.vy > 65) playThud(b.vy); b.vy = -b.vy * FLOOR_REST; }
+        b.vx *= 0.93;
+        if (Math.abs(b.vy) < 18) b.vy = 0;
+      }
+      if (b.y - b.r < 0) { b.y = b.r; if (b.vy < 0) b.vy = 0; }
+    }
+
+    // 젤리끼리 충돌 / 합치기
+    for (let i = 0; i < bodies.length; i++) {
+      const a = bodies[i];
+      if (a.merged) continue;
+      for (let j = i + 1; j < bodies.length; j++) {
+        const b = bodies[j];
+        if (b.merged) continue;
+        let dx = b.x - a.x, dy = b.y - a.y;
+        let dist = Math.hypot(dx, dy);
+        const min = a.r + b.r;
+        if (dist >= min) continue;
+        if (dist < 0.001) { dx = 0.01; dy = 0.01; dist = Math.hypot(dx, dy); }
+        const nx = dx / dist, ny = dy / dist;
+
+        if (a.tier === b.tier) { merge(a, b); break; }
+
+        const overlap = min - dist;
+        const invA = 1 / a.mass, invB = 1 / b.mass, invSum = invA + invB;
+        const corr = overlap * 0.82 / invSum;
+        a.x -= nx * corr * invA; a.y -= ny * corr * invA;
+        b.x += nx * corr * invB; b.y += ny * corr * invB;
+
+        const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+        const vn = rvx * nx + rvy * ny;
+        if (vn < 0) {
+          const imp = -(1 + REST) * vn / invSum;
+          a.vx -= imp * invA * nx; a.vy -= imp * invA * ny;
+          b.vx += imp * invB * nx; b.vy += imp * invB * ny;
+          const tx = -ny, ty = nx;
+          const vt = rvx * tx + rvy * ty;
+          const jt = -vt * 0.14 / invSum;
+          a.vx -= jt * invA * tx; a.vy -= jt * invA * ty;
+          b.vx += jt * invB * tx; b.vy += jt * invB * ty;
+          const impact = -vn;
+          const ang = Math.atan2(ny, nx);
+          addSquash(a, ang, impact);
+          addSquash(b, ang, impact);
+          if (impact > 110) playThud(impact);
+        }
+      }
+    }
+    if (bodies.some(b => b.merged)) bodies = bodies.filter(b => !b.merged);
+  }
+
+  function checkGameOver(dt) {
+    const now = performance.now();
+    const danger = bodies.some(b => (b.y - b.r < DANGER_Y) && (now - b.born > 700));
+    if (danger) {
+      dangerTimer += dt;
+      if (dangerTimer > 1.7) endGame();
+    } else {
+      dangerTimer = Math.max(0, dangerTimer - dt * 1.5);
+    }
+  }
+
+  function blobPath(c, r, cfg, phase) {
+    c.beginPath();
+    const steps = 72;
+    for (let i = 0; i <= steps; i++) {
+      const th = (i / steps) * Math.PI * 2;
+      const rr = r * (1 + cfg.amp * Math.cos(cfg.lobes * th + phase));
+      const x = Math.cos(th) * rr, y = Math.sin(th) * rr;
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.closePath();
+  }
+
+  function drawJelly(c, b, phase = 0, scaleFactor = 1) {
+    const cfg = TIERS[b.tier];
+    const drawR = (b.r / (1 + cfg.amp)) * scaleFactor;
+    const sq = b.squash || 0;
+    const ang = b.squashAngle || 0;
+    c.save();
+    c.translate(b.x, b.y);
+    c.rotate(ang);
+    c.scale(1 - sq * 0.24, 1 + sq * 0.21);
+    c.rotate(-ang);
+
+    blobPath(c, drawR, cfg, phase);
+    const grad = c.createRadialGradient(-drawR * 0.3, -drawR * 0.35, drawR * 0.1, 0, 0, drawR * 1.2);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.22, cfg.a);
+    grad.addColorStop(1, cfg.b);
+    c.fillStyle = grad;
+    c.fill();
+    c.lineWidth = Math.max(2, drawR * 0.075);
+    c.strokeStyle = 'rgba(255,255,255,.92)';
+    c.stroke();
+
+    // 탱글한 광택
+    c.beginPath();
+    c.ellipse(-drawR * 0.32, -drawR * 0.42, drawR * 0.26, drawR * 0.13, -0.5, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(255,255,255,.75)';
+    c.fill();
+
+    // 장식
+    if (b.tier >= 1 && b.tier <= 2) {
+      c.save();
+      c.translate(drawR * 0.42, -drawR * 0.82);
+      c.rotate(0.4);
+      c.beginPath(); c.ellipse(0, 0, drawR * 0.22, drawR * 0.11, 0, 0, Math.PI * 2);
+      c.fillStyle = '#b6ead6'; c.fill();
+      c.restore();
+    } else if (b.tier === 10) {
+      c.fillStyle = 'rgba(107,76,99,.35)';
+      for (let k = -1; k <= 1; k++) {
+        c.beginPath(); c.ellipse(k * drawR * 0.38, drawR * 0.52, drawR * 0.05, drawR * 0.09, 0, 0, Math.PI * 2); c.fill();
+      }
+    }
+
+    // 귀여운 얼굴
+    const eyeY = drawR * 0.05, eyeX = drawR * 0.28, er = Math.max(1.8, drawR * 0.075);
+    c.fillStyle = '#6b4c63';
+    c.beginPath(); c.ellipse(-eyeX, eyeY, er * 0.85, er * 1.15, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(eyeX, eyeY, er * 0.85, er * 1.15, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff';
+    c.beginPath(); c.arc(-eyeX - er * 0.25, eyeY - er * 0.35, er * 0.32, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(eyeX - er * 0.25, eyeY - er * 0.35, er * 0.32, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255, 138, 181, .55)';
+    c.beginPath(); c.ellipse(-eyeX * 1.55, eyeY + er * 1.3, er * 1.35, er * 0.75, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(eyeX * 1.55, eyeY + er * 1.3, er * 1.35, er * 0.75, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#6b4c63'; c.lineWidth = Math.max(1.4, drawR * 0.045); c.lineCap = 'round';
+    c.beginPath(); c.arc(0, eyeY + er * 0.9, er * 1.1, 0.18 * Math.PI, 0.82 * Math.PI); c.stroke();
+    c.restore();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+
+    // 위험선
+    ctx.save();
+    ctx.setLineDash([7, 7]);
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = dangerTimer > 0.3 ? 'rgba(244,116,168,.85)' : 'rgba(244,116,168,.38)';
+    ctx.beginPath(); ctx.moveTo(WALL, DANGER_Y); ctx.lineTo(W - WALL, DANGER_Y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = dangerTimer > 0.3 ? '#e86fa4' : 'rgba(162,133,155,.75)';
+    ctx.font = '600 10px "Apple SD Gothic Neo", sans-serif';
+    ctx.fillText('DANGER LINE', WALL + 6, DANGER_Y - 6);
+    ctx.restore();
+
+    // 떨어뜨릴 젤리 + 가이드
+    if (playing && cooldown <= 0) {
+      const cfg = TIERS[currentTier];
+      ctx.save();
+      ctx.setLineDash([4, 6]);
+      ctx.strokeStyle = 'rgba(214, 196, 255, .8)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(dropX, SPAWN_Y + cfg.r); ctx.lineTo(dropX, H - 24); ctx.stroke();
+      ctx.restore();
+      drawJelly(ctx, { tier: currentTier, x: dropX, y: SPAWN_Y, r: cfg.r, squash: 0 }, 0);
+    }
+
+    for (const b of bodies) drawJelly(ctx, b, b.wobble + b.squash * 0.8);
+
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    for (const f of floats) {
+      ctx.globalAlpha = Math.min(1, f.life * 1.6);
+      ctx.font = '800 16px "Apple SD Gothic Neo", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = '#fff';
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'left';
+  }
+
+  function renderNext() {
+    nctx.clearRect(0, 0, 92, 92);
+    const cfg = TIERS[nextTier];
+    const s = Math.min(1, 34 / cfg.r);
+    drawJelly(nctx, { tier: nextTier, x: 46, y: 46, r: cfg.r * s, squash: 0 }, 0);
+  }
+
+  function update(dt) {
+    for (const p of particles) {
+      p.vy += 420 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.life -= dt;
+    }
+    particles = particles.filter(p => p.life > 0);
+    for (const f of floats) { f.y -= 38 * dt; f.life -= dt; }
+    floats = floats.filter(f => f.life > 0);
+  }
+
+  function frame(now) {
+    if (!lastTime) lastTime = now;
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    if (playing) {
+      if (cooldown > 0) {
+        cooldown -= dt;
+        if (cooldown <= 0) { currentTier = nextTier; nextTier = pickTier(); renderNext(); }
+      }
+      accumulator += dt;
+      let steps = 0;
+      while (accumulator >= FIXED_DT && steps < 8) {
+        stepPhysics(FIXED_DT);
+        accumulator -= FIXED_DT;
+        steps++;
+      }
+      update(dt);
+      checkGameOver(dt);
+    }
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  function drop() {
+    if (!playing || cooldown > 0) return;
+    const r = TIERS[currentTier].r;
+    dropX = Math.min(W - WALL - r, Math.max(WALL + r, dropX));
+    bodies.push(makeBody(currentTier, dropX, SPAWN_Y, 0, 60));
+    cooldown = DROP_COOLDOWN;
+    playPlop();
+  }
+
+  function start() {
+    bodies = []; particles = []; floats = [];
+    score = 0; dangerTimer = 0; accumulator = 0; cooldown = 0;
+    scoreEl.textContent = '0';
+    currentTier = pickTier(); nextTier = pickTier();
+    renderNext();
+    overlay.classList.add('hidden');
+    playing = true; over = false;
+  }
+
+  function endGame() {
+    playing = false; over = true;
+    const isNew = score > best;
+    if (isNew) {
+      best = score; bestEl.textContent = best;
+      try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {}
+    }
+    ovTitle.textContent = '젤리 파티 끝! 🍬';
+    ovDesc.innerHTML = score >= 300 ? '우와! 파스텔 젤리 마스터예요 ✨<br>정말 멋져요 💗'
+                     : score >= 100 ? '찰지게 잘 합쳤어요~ 다시 해볼까요? 🩷'
+                     : '아쉽지만 귀여웠어요! 한 번 더 도전해요 ♡';
+    ovResult.style.display = 'flex';
+    ovScore.textContent = score;
+    ovBest.textContent = best;
+    ovBadge.classList.toggle('show', isNew);
+    startBtn.textContent = '다시 하기 ♡';
+    overlay.classList.remove('hidden');
+    playOver();
+  }
+
+  function updateAim(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    dropX = (clientX - rect.left) / rect.width * W;
+    const r = TIERS[playing && cooldown <= 0 ? currentTier : 0].r;
+    dropX = Math.min(W - WALL - r, Math.max(WALL + r, dropX));
+  }
+
+  canvas.addEventListener('pointermove', e => { if (playing) updateAim(e.clientX); });
+  canvas.addEventListener('pointerdown', e => { e.preventDefault(); if (playing) { updateAim(e.clientX); drop(); } });
+  startBtn.addEventListener('click', start);
+  restartBtn.addEventListener('click', start);
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔔' : '🔕';
+  });
+
+  currentTier = pickTier(); nextTier = pickTier();
+  renderNext();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

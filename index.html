@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미니게임 &amp; 실용 웹도구 🩷</title>
+<meta name="description" content="가볍게 놀고 바로 써먹는 파스텔 웹앱 6가지 — 미니게임 3종과 실용 웹도구 3종.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A9%B7%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --pink: #ff9ec4;
+    --pink-deep: #e86fa4;
+    --lavender: #d6c4ff;
+    --sky: #bedfff;
+    --mint: #b8f0df;
+    --ink: #6b4c63;
+    --ink-soft: #a2859b;
+    --card: rgba(255, 255, 255, 0.86);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 44px 22px 36px;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 16%, #ffe0ee 0 22%, transparent 45%),
+      radial-gradient(circle at 88% 10%, #e6dcff 0 20%, transparent 42%),
+      radial-gradient(circle at 82% 92%, #d8f0ff 0 22%, transparent 45%),
+      radial-gradient(circle at 8% 90%, #d9f7ec 0 18%, transparent 40%),
+      linear-gradient(135deg, #fff0f6 0%, #f6ecff 50%, #eaf6ff 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  .deco { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .deco span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    opacity: .55;
+    animation: float 9s ease-in-out infinite alternate;
+  }
+  .deco span:nth-child(1) { width: 90px; height: 90px; left: 6%; top: 28%; background: #ffc9e0; }
+  .deco span:nth-child(2) { width: 60px; height: 60px; right: 9%; top: 18%; background: #dccbff; animation-delay: -3s; }
+  .deco span:nth-child(3) { width: 74px; height: 74px; right: 14%; bottom: 14%; background: #c6e6ff; animation-delay: -5s; }
+  .deco span:nth-child(4) { width: 48px; height: 48px; left: 12%; bottom: 10%; background: #c4f2e4; animation-delay: -7s; }
+  @keyframes float { from { transform: translateY(-8px); } to { transform: translateY(8px); } }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    width: min(980px, 100%);
+    margin: 0 auto;
+  }
+
+  /* ---------- header ---------- */
+  .hero {
+    text-align: center;
+    margin-bottom: 34px;
+  }
+  .hero-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #ffb3d2, #d7c0ff);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    box-shadow: 0 5px 14px rgba(244, 116, 168, .28);
+  }
+  .hero h1 {
+    margin: 14px 0 8px;
+    font-size: clamp(26px, 5vw, 40px);
+    letter-spacing: -1px;
+    color: #d96a9c;
+    text-shadow: 0 2px 0 #fff;
+  }
+  .hero p {
+    margin: 0 auto;
+    max-width: 520px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    word-break: keep-all;
+  }
+
+  /* ---------- sections ---------- */
+  .section { margin-bottom: 34px; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 4px 14px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: -.5px;
+    color: #7a5670;
+  }
+  .section-head .count {
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(90deg, #ffa9c9, #c9b1ff);
+    padding: 2px 10px;
+    border-radius: 99px;
+  }
+  .section-head .line {
+    flex: 1;
+    height: 2px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #ffd9e8, rgba(255, 217, 232, 0));
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  /* ---------- cards ---------- */
+  .app-card {
+    --accent: var(--pink);
+    --accent-soft: #fff0f6;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 20px 18px;
+    border-radius: 26px;
+    background: var(--card);
+    border: 2px solid #ffe1ee;
+    box-shadow: 0 12px 30px rgba(214, 139, 180, .16), inset 0 1px 0 #fff;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    text-decoration: none;
+    color: inherit;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .app-card::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 26px;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--accent), transparent 55%, var(--accent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: .55;
+    pointer-events: none;
+  }
+  .app-card:hover {
+    transform: translateY(-4px);
+    border-color: #ffd3e6;
+    box-shadow: 0 18px 38px rgba(214, 139, 180, .26), inset 0 1px 0 #fff;
+  }
+  .app-card:active { transform: translateY(-1px) scale(.985); }
+  .app-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  .app-card .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .app-card .ico {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    font-size: 24px;
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .9), 0 4px 12px rgba(214, 139, 180, .14);
+  }
+  .app-card .tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .app-card h3 {
+    margin: 6px 0 0;
+    font-size: 17px;
+    letter-spacing: -.4px;
+    color: #6b4c63;
+    line-height: 1.35;
+  }
+  .app-card p {
+    margin: 0;
+    flex: 1;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    word-break: keep-all;
+  }
+  .app-card .go {
+    margin-top: 4px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .app-card .go span { display: inline-block; transition: transform .18s ease; }
+  .app-card:hover .go span { transform: translateX(4px); }
+
+  /* 카드별 파스텔 포인트 */
+  .c-heart  { --accent: #ff8fb8; --accent-soft: #fff0f6; }
+  .c-merge  { --accent: #a98cff; --accent-soft: #f3eeff; }
+  .c-match  { --accent: #6fb2ff; --accent-soft: #edf6ff; }
+  .c-timer  { --accent: #58c9a8; --accent-soft: #eafaf5; }
+  .c-beauty { --accent: #ff9c8e; --accent-soft: #fff1ee; }
+  .c-pay    { --accent: #7f9bff; --accent-soft: #eef2ff; }
+
+  /* ---------- footer ---------- */
+  footer {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+  footer .brand {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: #d98ab2;
+  }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    body { padding: 32px 16px 28px; }
+    .grid { grid-template-columns: 1fr; gap: 13px; }
+    .hero { margin-bottom: 26px; }
+    .hero h1 { margin: 12px 0 6px; }
+    .app-card { padding: 17px 17px 15px; border-radius: 22px; }
+    .app-card::before { border-radius: 22px; }
+    .app-card .ico { width: 42px; height: 42px; font-size: 21px; border-radius: 14px; }
+    .app-card h3 { font-size: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .deco span { animation: none; }
+    .app-card, .app-card .go span { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="deco" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="hero-badge">🩷 PASTEL PLAYGROUND</span>
+    <h1>미니게임 &amp; 실용 웹도구</h1>
+    <p>가볍게 놀고, 바로 써먹는 작은 웹앱 6가지 ✨<br>설치 없이 휴대폰·PC 브라우저에서 바로 열려요.</p>
+  </header>
+
+  <section class="section" aria-labelledby="sec-game">
+    <div class="section-head">
+      <h2 id="sec-game">🎮 미니게임 3종</h2>
+      <span class="count">3</span>
+      <span class="line" aria-hidden="true"></span>
+    </div>
+    <div class="grid">
+      <a class="app-card c-heart" href="heart-catch/">
+        <div class="top">
+          <div class="ico" aria-hidden="true">🩷</div>
+          <span class="tag">GAME 01</span>
+        </div>
+        <h3>하트 잡기 10초 챌린지</h3>
+        <p>10초 동안 쏟아지는 하트를 톡톡 잡고, 콤보 보너스로 최고 점수에 도전해요.</p>
+        <span class="go">플레이하기 <span>→</span></span>
+      </a>
+
+      <a class="app-card c-merge" href="pastel-merge/">
+        <div class="top">
+          <div class="ico" aria-hidden="true">🍬</div>
+          <span class="tag">GAME 02</span>
+        </div>
+        <h3>파스텔 젤리 합치기</h3>
+        <p>같은 모양 젤리를 톡! 떨어뜨려 합치고, 점점 커지는 젤리를 만들어요.</p>
+        <span class="go">플레이하기 <span>→</span></span>
+      </a>
+
+      <a class="app-card c-match" href="candy-match/">
+        <div class="top">
+          <div class="ico" aria-hidden="true">🍭</div>
+          <span class="tag">GAME 03</span>
+        </div>
+        <h3>파스텔 캔디 3매치 퍼즐</h3>
+        <p>7×7 보드에서 같은 캔디 3개를 맞추는 콤보 연쇄 퍼즐이에요.</p>
+        <span class="go">플레이하기 <span>→</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="sec-tool">
+    <div class="section-head">
+      <h2 id="sec-tool">✨ 실용 웹도구 3종</h2>
+      <span class="count">3</span>
+      <span class="line" aria-hidden="true"></span>
+    </div>
+    <div class="grid">
+      <a class="app-card c-timer" href="study-timer/">
+        <div class="top">
+          <div class="ico" aria-hidden="true">⏱️</div>
+          <span class="tag">TOOL 01</span>
+        </div>
+        <h3>국시 D-29 뽀모도로 공부 타이머</h3>
+        <p>25분 집중 · 5분 휴식 뽀모도로 타이머로 공부 시간을 차곡차곡 기록해요.</p>
+        <span class="go">열어보기 <span>→</span></span>
+      </a>
+
+      <a class="app-card c-beauty" href="beauty-card/">
+        <div class="top">
+          <div class="ico" aria-hidden="true">🎀</div>
+          <span class="tag">TOOL 02</span>
+        </div>
+        <h3>여쿨 뷰티 카드뉴스 생성기</h3>
+        <p>인스타 4:5 · 네이버 블로그 썸네일을 여쿨 파스텔 카드로 뚝딱 만들어요.</p>
+        <span class="go">열어보기 <span>→</span></span>
+      </a>
+
+      <a class="app-card c-pay" href="nurse-pay/">
+        <div class="top">
+          <div class="ico" aria-hidden="true">🩺</div>
+          <span class="tag">TOOL 03</span>
+        </div>
+        <h3>간호사 3교대 급여 계산기</h3>
+        <p>병원 A · B 조건의 3교대 급여를 나란히 비교해 보는 계산기예요.</p>
+        <span class="go">열어보기 <span>→</span></span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    모든 앱은 무료이고, 기록은 이 브라우저에만 저장돼요 ✨
+    <span class="brand">DDUKKI STUDIO</span>
+  </footer>
+</div>
+</body>
+</html>

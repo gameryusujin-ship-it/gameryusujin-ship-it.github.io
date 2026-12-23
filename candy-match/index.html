@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파스텔 캔디 3매치 퍼즐 🍬</title>
+<style>
+  :root {
+    --pink: #ff9ec4;
+    --pink-deep: #e86fa4;
+    --lavender: #d6c4ff;
+    --sky: #bedfff;
+    --ink: #6b4c63;
+    --ink-soft: #a2859b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 14%, #ffe1ef 0 22%, transparent 45%),
+      radial-gradient(circle at 90% 12%, #e6ddff 0 20%, transparent 42%),
+      radial-gradient(circle at 84% 90%, #d9f1ff 0 22%, transparent 45%),
+      linear-gradient(135deg, #fff0f7 0%, #f5ecff 50%, #eaf7ff 100%);
+    overflow-x: hidden;
+  }
+  .deco { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .deco span { position: absolute; border-radius: 50%; opacity: .5; animation: float 10s ease-in-out infinite; }
+  .deco span:nth-child(1) { width: 82px; height: 82px; left: 5%; top: 70%; background: #ffd8ea; }
+  .deco span:nth-child(2) { width: 46px; height: 46px; right: 8%; top: 26%; background: #dcd2ff; animation-delay: -3s; }
+  .deco span:nth-child(3) { width: 32px; height: 32px; left: 17%; top: 12%; background: #d2ecff; animation-delay: -6s; }
+  .deco span:nth-child(4) { width: 64px; height: 64px; right: 11%; bottom: 8%; background: #d4f4e9; animation-delay: -2s; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+
+  .card {
+    position: relative;
+    width: min(470px, 100%);
+    padding: 20px 20px 16px;
+    border-radius: 32px;
+    background: rgba(255, 255, 255, .88);
+    border: 2px solid #ffd7e8;
+    box-shadow: 0 18px 48px rgba(214, 139, 180, .22), inset 0 1px 0 #fff;
+    backdrop-filter: blur(10px);
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { margin: 0; font-size: 21px; color: #d96a9c; letter-spacing: -.5px; }
+  h1 small { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+  .icon-btn {
+    flex: none; width: 36px; height: 36px; border-radius: 13px;
+    border: 1.5px solid #ffd3e6; background: #fff7fb; font-size: 16px; cursor: pointer;
+    transition: transform .15s, background .15s;
+  }
+  .icon-btn:hover { transform: translateY(-2px); background: #ffeaf4; }
+  .icon-btn:active { transform: scale(.94); }
+
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 14px 0 10px; }
+  .pill {
+    padding: 8px 4px; border-radius: 16px; text-align: center;
+    background: linear-gradient(180deg, #fff4fa, #fff); border: 1.5px solid #ffe0ee;
+  }
+  .pill:nth-child(2) { border-color: #d9ebff; background: linear-gradient(180deg, #f2f9ff, #fff); }
+  .pill:nth-child(3) { border-color: #e2d7ff; background: linear-gradient(180deg, #f8f4ff, #fff); }
+  .pill span { display: block; font-size: 10px; color: var(--ink-soft); }
+  .pill strong { display: block; margin-top: 1px; font-size: 18px; color: var(--pink-deep); font-variant-numeric: tabular-nums; }
+  .pill:nth-child(2) strong { color: #6eaee6; }
+  .pill:nth-child(3) strong, .pill:nth-child(4) strong { color: #9a7ad6; }
+
+  .goal-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--ink-soft); margin: 0 2px 5px; }
+  .goal-row b { color: var(--pink-deep); }
+  .goal-track { height: 8px; margin: 0 2px 12px; border-radius: 99px; background: #ffe9f2; overflow: hidden; }
+  #goalBar { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #ff9ec4, #d6c4ff, #a6d5ff); transition: width .3s ease; }
+
+  .board-wrap { position: relative; }
+  canvas#game {
+    display: block; width: 100%; height: auto; touch-action: none; cursor: pointer;
+    border-radius: 24px; border: 2px solid #ffe1ee;
+    background: linear-gradient(180deg, #fff5fb 0%, #f5efff 55%, #eaf6ff 100%);
+    box-shadow: inset 0 2px 14px rgba(232, 165, 200, .16);
+  }
+  .overlay {
+    position: absolute; inset: 0; border-radius: 24px;
+    display: grid; place-content: center; justify-items: center; gap: 10px;
+    text-align: center; padding: 24px;
+    background: rgba(255, 245, 250, .85); backdrop-filter: blur(4px);
+    transition: opacity .25s;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .overlay h2 { margin: 0; font-size: 23px; color: #d96a9c; }
+  .overlay p { margin: 0; font-size: 12px; color: var(--ink-soft); line-height: 1.6; }
+  .result { display: flex; gap: 12px; margin: 2px 0; }
+  .result div {
+    min-width: 92px; padding: 9px 14px; border-radius: 18px;
+    background: #fff; border: 1.5px solid #ffe0ee;
+  }
+  .result span { display: block; font-size: 10px; color: var(--ink-soft); }
+  .result strong { font-size: 23px; color: var(--pink-deep); }
+  .btn {
+    border: 0; padding: 11px 26px; border-radius: 99px;
+    background: linear-gradient(90deg, #ff9ec4, #d8b4ff); color: #fff;
+    font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(244, 116, 168, .35); transition: transform .15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: scale(.95); }
+  .btn.soft { background: linear-gradient(90deg, #b9ddff, #d9c4ff); box-shadow: 0 8px 20px rgba(154, 186, 240, .35); }
+
+  footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .tip { margin: 0; font-size: 11px; color: var(--ink-soft); line-height: 1.45; }
+  .actions { display: flex; gap: 7px; flex: none; }
+  .actions .btn { padding: 9px 15px; font-size: 12px; }
+  /* 전체 목록으로 돌아가기 */
+  .back-home {
+    display: inline-flex; align-items: center; gap: 4px;
+    width: fit-content; margin-bottom: 10px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: rgba(255,255,255,.92);
+    border: 1.5px solid #ffd0e4;
+    color: #d96a9c;
+    font-size: 12px; font-weight: 800;
+    font-family: inherit;
+    text-decoration: none;
+    box-shadow: 0 3px 10px rgba(244,116,168,.18);
+    transition: transform .15s, background .15s;
+  }
+  .back-home:hover { background: #fff1f8; transform: translateY(-1px); }
+</style>
+</head>
+<body>
+<div class="deco"><span></span><span></span><span></span><span></span></div>
+
+<main class="card">
+  <a class="back-home" href="../" aria-label="전체 목록으로 돌아가기">← 목록으로</a>
+  <header>
+    <h1>🍬 파스텔 캔디 3매치 퍼즐<small>7×7 3매치 · 콤보 연쇄 퍼즐</small></h1>
+    <button id="sound" class="icon-btn" title="소리 켜기/끄기" aria-label="소리 켜기/끄기">🔔</button>
+  </header>
+
+  <section class="hud">
+    <div class="pill"><span>🎀 스테이지</span><strong id="stage">1</strong></div>
+    <div class="pill"><span>👆 남은 이동</span><strong id="moves">20</strong></div>
+    <div class="pill"><span>✨ 점수</span><strong id="score">0</strong></div>
+    <div class="pill"><span>👑 최고 기록</span><strong id="best">0</strong></div>
+  </section>
+
+  <div class="goal-row"><span>이번 스테이지 목표</span><span><b id="stageScore">0</b> / <b id="target">600</b></span></div>
+  <div class="goal-track"><div id="goalBar"></div></div>
+
+  <div class="board-wrap">
+    <canvas id="game" width="420" height="420" aria-label="7x7 캔디 매치 보드"></canvas>
+    <div id="overlay" class="overlay">
+      <div style="font-size:32px">🩷🍬🩷</div>
+      <h2 id="ovTitle">캔디 파티 시작!</h2>
+      <p id="ovDesc">인접한 캔디 두 개를 바꿔 같은 색 3개를 맞춰요.<br>4개는 줄 폭탄, 5개는 무지개 캔디가 돼요 ✨</p>
+      <div id="ovResult" class="result" style="display:none">
+        <div><span>총 점수</span><strong id="ovScore">0</strong></div>
+        <div><span>최고 기록</span><strong id="ovBest">0</strong></div>
+      </div>
+      <button id="startBtn" class="btn">시작하기 ♡</button>
+    </div>
+  </div>
+
+  <footer>
+    <p class="tip">💡 클릭 두 번 또는 드래그로 교환!<br>연쇄 콤보로 점수를 쑥쑥 올려요 🎀</p>
+    <div class="actions">
+      <button id="hint" class="btn soft">💡 힌트</button>
+      <button id="restart" class="btn">↻ 다시 하기</button>
+    </div>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const N = 7, CELL = 56, PAD = 14, SIZE = PAD * 2 + N * CELL;
+  const BEST_KEY = 'ddukki-match3-best';
+  const TYPES = [
+    { a: '#ffb5d4', b: '#ff8cbb', shape: 'heart',   name: '하트' },
+    { a: '#dcc9ff', b: '#bda0ff', shape: 'star',    name: '별' },
+    { a: '#bde0ff', b: '#8ec6ff', shape: 'diamond', name: '다이아' },
+    { a: '#b6efdc', b: '#82dcc1', shape: 'drop',    name: '민트' },
+    { a: '#c6d2ff', b: '#9ab0ff', shape: 'hex',     name: '구슬' },
+    { a: '#ffd0ea', b: '#ffaedb', shape: 'flower',  name: '꽃' }
+  ];
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = SIZE * DPR; canvas.height = SIZE * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  const stageEl = document.getElementById('stage');
+  const movesEl = document.getElementById('moves');
+  const scoreEl = document.getElementById('score');
+  const bestEl = document.getElementById('best');
+  const stageScoreEl = document.getElementById('stageScore');
+  const targetEl = document.getElementById('target');
+  const goalBar = document.getElementById('goalBar');
+  const overlay = document.getElementById('overlay');
+  const ovTitle = document.getElementById('ovTitle');
+  const ovDesc = document.getElementById('ovDesc');
+  const ovResult = document.getElementById('ovResult');
+  const ovScore = document.getElementById('ovScore');
+  const ovBest = document.getElementById('ovBest');
+  const startBtn = document.getElementById('startBtn');
+  const hintBtn = document.getElementById('hint');
+  const restartBtn = document.getElementById('restart');
+  const soundBtn = document.getElementById('sound');
+
+  let best = 0;
+  try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch (e) {}
+  bestEl.textContent = best;
+
+  let grid = [], particles = [], floats = [], tweens = [];
+  let stage = 1, moves = 20, score = 0, stageScore = 0, target = 600;
+  let busy = false, playing = false, selected = null, dragStart = null;
+  let hintPair = null, hintUntil = 0, lastInput = 0;
+  let soundOn = true, audioCtx = null;
+  let nextId = 1;
+
+  const cx = c => PAD + c * CELL + CELL / 2;
+  const cy = r => PAD + r * CELL + CELL / 2;
+  const key = (r, c) => r * N + c;
+  const parse = k => [Math.floor(k / N), k % N];
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  function animate(ms, fn) {
+    return new Promise(resolve => {
+      tweens.push({ start: performance.now(), ms, fn, done: resolve });
+    });
+  }
+
+  function tone(f1, f2, dur, vol, type = 'sine', delay = 0) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f1, t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t + dur);
+      gain.gain.setValueAtTime(.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + .01);
+      gain.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + dur + .02);
+    } catch (e) {}
+  }
+
+  const sSwap   = () => tone(430, 560, .07, .045, 'triangle');
+  const sBad    = () => { tone(250, 175, .11, .05, 'sine'); tone(190, 140, .11, .035, 'triangle', .04); };
+  const sMatch  = (combo, count) => {
+    const base = 360 + Math.min(combo, 8) * 60;
+    tone(base, base * 1.4, .13, .075, 'sine');
+    tone(base * 1.5, base * 2.1, .1, .035, 'triangle', .035);
+    if (count >= 5) tone(base * 2, base * 2.6, .16, .04, 'sine', .07);
+  };
+  const sSpecial = () => { tone(260, 720, .24, .09, 'sine'); tone(520, 980, .18, .04, 'triangle', .05); };
+  const sHint   = () => tone(660, 880, .12, .04, 'sine');
+  const sWin    = () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, f * 1.02, .22, .06, 'sine', i * .09)); };
+  const sOver   = () => { tone(440, 330, .26, .06, 'sine'); tone(330, 220, .34, .055, 'sine', .16); };
+
+  function makeCandy(type, r, c, special = null, y = null) {
+    return { id: nextId++, type, special, x: cx(c), y: y === null ? cy(r) : y, scale: 1, alpha: 1 };
+  }
+
+  function findMatches() {
+    const runs = [];
+    for (let r = 0; r < N; r++) {
+      let c = 0;
+      while (c < N) {
+        const t = grid[r][c] ? grid[r][c].type : -1;
+        let e = c + 1;
+        while (e < N && grid[r][e] && grid[r][e].type === t && t >= 0) e++;
+        if (e - c >= 3) runs.push({ dir: 'h', len: e - c, type: t, cells: Array.from({ length: e - c }, (_, i) => [r, c + i]) });
+        c = e;
+      }
+    }
+    for (let c = 0; c < N; c++) {
+      let r = 0;
+      while (r < N) {
+        const t = grid[r][c] ? grid[r][c].type : -1;
+        let e = r + 1;
+        while (e < N && grid[e][c] && grid[e][c].type === t && t >= 0) e++;
+        if (e - r >= 3) runs.push({ dir: 'v', len: e - r, type: t, cells: Array.from({ length: e - r }, (_, i) => [r + i, c]) });
+        r = e;
+      }
+    }
+    if (!runs.length) return { runs: [], clusters: [], cells: new Set(), primaryType: null };
+
+    const cellRuns = new Map();
+    runs.forEach((run, i) => run.cells.forEach(([r, c]) => {
+      const k = key(r, c);
+      if (!cellRuns.has(k)) cellRuns.set(k, []);
+      cellRuns.get(k).push(i);
+    }));
+    const visited = new Set(), clusters = [], allCells = new Set();
+    runs.forEach((run, i) => {
+      if (visited.has(i)) return;
+      const queue = [i], group = [];
+      visited.add(i);
+      while (queue.length) {
+        const idx = queue.shift();
+        group.push(runs[idx]);
+        for (const [r, c] of runs[idx].cells) {
+          const k = key(r, c);
+          allCells.add(k);
+          for (const ni of cellRuns.get(k)) if (!visited.has(ni)) { visited.add(ni); queue.push(ni); }
+        }
+      }
+      clusters.push(group);
+    });
+    const longest = runs.reduce((a, b) => b.len > a.len ? b : a);
+    return { runs, clusters, cells: allCells, primaryType: longest.type };
+  }
+
+  function hasAnyMatch() { return findMatches().runs.length > 0; }
+
+  function planSpecials(info, swapCells) {
+    const placed = new Set(), result = [];
+    for (const cluster of info.clusters) {
+      const maxLen = Math.max(...cluster.map(x => x.len));
+      const both = cluster.some(x => x.dir === 'h') && cluster.some(x => x.dir === 'v');
+      let special = null;
+      if (maxLen >= 5) special = 'rainbow';
+      else if (both) special = 'bomb';
+      else if (maxLen === 4) special = cluster.find(x => x.len === 4).dir === 'h' ? 'row' : 'col';
+      if (!special) continue;
+
+      const clusterKeys = new Set(cluster.flatMap(x => x.cells.map(([r, c]) => key(r, c))));
+      let pick = null;
+      for (const s of swapCells || []) if (clusterKeys.has(key(s.r, s.c)) && !placed.has(key(s.r, s.c))) { pick = s; break; }
+      if (!pick) {
+        const list = [...clusterKeys].filter(k => !placed.has(k));
+        if (!list.length) continue;
+        const rs = list.map(k => parse(k)[0]), cs = list.map(k => parse(k)[1]);
+        const avgR = rs.reduce((a, b) => a + b, 0) / rs.length;
+        const avgC = cs.reduce((a, b) => a + b, 0) / cs.length;
+        let bestK = list[0], bestD = Infinity;
+        for (const k of list) {
+          const [r, c] = parse(k), d = (r - avgR) ** 2 + (c - avgC) ** 2;
+          if (d < bestD) { bestD = d; bestK = k; }
+        }
+        pick = { r: parse(bestK)[0], c: parse(bestK)[1] };
+      }
+      placed.add(key(pick.r, pick.c));
+      result.push({ ...pick, special, type: grid[pick.r][pick.c].type });
+    }
+    return result;
+  }
+
+  function expandSpecials(clear, primaryType) {
+    const queue = [...clear], activated = new Set();
+    let usedSpecial = false;
+    while (queue.length) {
+      const k = queue.shift();
+      if (activated.has(k) || !clear.has(k)) continue;
+      activated.add(k);
+      const [r, c] = parse(k);
+      const cand = grid[r][c];
+      if (!cand || !cand.special) continue;
+      usedSpecial = true;
+      let targets = [];
+      if (cand.special === 'row') { for (let cc = 0; cc < N; cc++) targets.push([r, cc]); }
+      else if (cand.special === 'col') { for (let rr = 0; rr < N; rr++) targets.push([rr, c]); }
+      else if (cand.special === 'bomb') {
+        for (let rr = Math.max(0, r - 1); rr <= Math.min(N - 1, r + 1); rr++)
+          for (let cc = Math.max(0, c - 1); cc <= Math.min(N - 1, c + 1); cc++) targets.push([rr, cc]);
+      } else if (cand.special === 'rainbow') {
+        let t = primaryType;
+        if (t === null || t === undefined || t === cand.type) {
+          const counts = Array(TYPES.length).fill(0);
+          for (const kk of clear) { const [rr, cc] = parse(kk); const ch = grid[rr][cc]; if (ch) counts[ch.type]++; }
+          t = counts.indexOf(Math.max(...counts));
+        }
+        for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++)
+          if (grid[rr][cc] && grid[rr][cc].type === t) targets.push([rr, cc]);
+      }
+      for (const [rr, cc] of targets) {
+        const kk = key(rr, cc);
+        if (!clear.has(kk)) { clear.add(kk); queue.push(kk); }
+      }
+    }
+    return usedSpecial;
+  }
+
+  function burst(x, y, type, count = 9) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.PI * 2 * i / count + Math.random() * .4;
+      const sp = 55 + Math.random() * 110;
+      particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30,
+        r: 2.5 + Math.random() * 4, color: i % 2 ? TYPES[type].a : TYPES[type].b, life: .45 + Math.random() * .25, max: .7 });
+    }
+  }
+
+  function floatText(x, y, text, color = '#e86fa4', size = 16) {
+    floats.push({ x, y, text, color, size, life: .85 });
+  }
+
+  function updateHud() {
+    stageEl.textContent = stage;
+    movesEl.textContent = moves;
+    scoreEl.textContent = score;
+    bestEl.textContent = best;
+    stageScoreEl.textContent = stageScore;
+    targetEl.textContent = target;
+    goalBar.style.width = Math.min(100, stageScore / target * 100) + '%';
+  }
+
+  function addScore(pts) {
+    score += pts; stageScore += pts;
+    if (score > best) {
+      best = score;
+      try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {}
+    }
+    updateHud();
+  }
+
+  async function swapCells(a, b) {
+    const ca = grid[a.r][a.c], cb = grid[b.r][b.c];
+    grid[a.r][a.c] = cb; grid[b.r][b.c] = ca;
+    const ax = cx(a.c), ay = cy(a.r), bx = cx(b.c), by = cy(b.r);
+    await animate(155, t => {
+      const e = easeInOut(t);
+      ca.x = lerp(ax, bx, e); ca.y = lerp(ay, by, e);
+      cb.x = lerp(bx, ax, e); cb.y = lerp(by, ay, e);
+    });
+    ca.x = bx; ca.y = by; cb.x = ax; cb.y = ay;
+  }
+
+  async function cascade(swapCells) {
+    let combo = 0;
+    while (true) {
+      const info = findMatches();
+      if (!info.runs.length) break;
+      combo++;
+      const specials = planSpecials(info, swapCells);
+      swapCells = null;
+      const clear = new Set(info.cells);
+      for (const sp of specials) clear.delete(key(sp.r, sp.c));
+      const usedSpecial = expandSpecials(clear, info.primaryType);
+
+      const gained = clear.size * 30 * combo + specials.length * 50;
+      addScore(gained);
+      if (usedSpecial || specials.length) sSpecial(); else sMatch(combo, clear.size);
+      floatText(SIZE / 2, cy(3), combo >= 2 ? `콤보 ×${combo}!  +${gained}` : `+${gained}`,
+                combo >= 2 ? '#9a7ad6' : '#e86fa4', combo >= 2 ? 21 : 17);
+      for (const k of clear) {
+        const [r, c] = parse(k);
+        if (grid[r][c]) burst(cx(c), cy(r), grid[r][c].type, 6);
+      }
+      const clearedList = [...clear].map(k => { const [r, c] = parse(k); return grid[r][c]; }).filter(Boolean);
+      await animate(190, t => {
+        for (const ch of clearedList) { ch.scale = 1 - easeOut(t); ch.alpha = 1 - t; }
+      });
+      for (const k of clear) { const [r, c] = parse(k); grid[r][c] = null; }
+      for (const sp of specials) {
+        const ch = makeCandy(sp.type, sp.r, sp.c, sp.special);
+        ch.scale = .2;
+        grid[sp.r][sp.c] = ch;
+      }
+      await gravity();
+      await animate(110, t => {
+        for (const sp of specials) { const ch = grid[sp.r][sp.c]; if (ch) ch.scale = .2 + .8 * easeOut(t); }
+      });
+    }
+    return combo;
+  }
+
+  async function gravity() {
+    const moving = [];
+    for (let c = 0; c < N; c++) {
+      let write = N - 1;
+      for (let r = N - 1; r >= 0; r--) {
+        if (grid[r][c]) {
+          if (write !== r) {
+            const ch = grid[r][c];
+            grid[write][c] = ch;
+            grid[r][c] = null;
+            moving.push({ ch, from: cy(r), to: cy(write) });
+          }
+          write--;
+        }
+      }
+      let spawnIdx = 0;
+      for (let r = write; r >= 0; r--) {
+        const ch = makeCandy(Math.floor(Math.random() * TYPES.length), r, c, null, cy(-1 - spawnIdx));
+        grid[r][c] = ch;
+        moving.push({ ch, from: ch.y, to: cy(r) });
+        spawnIdx++;
+      }
+    }
+    if (!moving.length) return;
+    await animate(260, t => {
+      const e = easeOut(t);
+      for (const m of moving) m.ch.y = lerp(m.from, m.to, e);
+    });
+    for (const m of moving) m.ch.y = m.to;
+  }
+
+  function findHint() {
+    const typeAt = (r, c) => grid[r][c] ? grid[r][c].type : -1;
+    const wouldMatch = () => {
+      for (let r = 0; r < N; r++) for (let c = 0; c < N - 2; c++) {
+        const t = typeAt(r, c); if (t < 0) continue;
+        if (t === typeAt(r, c + 1) && t === typeAt(r, c + 2)) return true;
+      }
+      for (let c = 0; c < N; c++) for (let r = 0; r < N - 2; r++) {
+        const t = typeAt(r, c); if (t < 0) continue;
+        if (t === typeAt(r + 1, c) && t === typeAt(r + 2, c)) return true;
+      }
+      return false;
+    };
+    const pairs = [];
+    const trySwap = (r1, c1, r2, c2) => {
+      const t1 = typeAt(r1, c1), t2 = typeAt(r2, c2);
+      grid[r1][c1].type = t2; grid[r2][c2].type = t1;
+      const ok = wouldMatch();
+      grid[r1][c1].type = t1; grid[r2][c2].type = t2;
+      if (ok) pairs.push({ a: { r: r1, c: c1 }, b: { r: r2, c: c2 } });
+    };
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (c + 1 < N) trySwap(r, c, r, c + 1);
+      if (r + 1 < N) trySwap(r, c, r + 1, c);
+    }
+    return pairs.length ? pairs[Math.floor(Math.random() * pairs.length)] : null;
+  }
+
+  async function shuffleBoard() {
+    floatText(SIZE / 2, cy(3), ' 셔플! ✨', '#9a7ad6', 20);
+    sHint();
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const flat = grid.flat();
+      for (const ch of flat) ch.type = Math.floor(Math.random() * TYPES.length);
+      if (!hasAnyMatch() && findHint()) return;
+    }
+    fillFresh();
+  }
+
+  function fillFresh() {
+    for (let attempt = 0; attempt < 200; attempt++) {
+      grid = Array.from({ length: N }, () => Array(N).fill(null));
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        const bad = new Set();
+        if (c >= 2 && grid[r][c - 1].type === grid[r][c - 2].type) bad.add(grid[r][c - 1].type);
+        if (r >= 2 && grid[r - 1][c].type === grid[r - 2][c].type) bad.add(grid[r - 1][c].type);
+        const options = TYPES.map((_, i) => i).filter(t => !bad.has(t));
+        grid[r][c] = makeCandy(options[Math.floor(Math.random() * options.length)], r, c);
+      }
+      if (findHint()) return;
+    }
+  }
+
+  async function attemptSwap(a, b) {
+    if (!playing || busy) return;
+    busy = true; selected = null; hintPair = null; lastInput = performance.now();
+    await swapCells(a, b);
+    if (!hasAnyMatch()) {
+      sBad();
+      await swapCells(a, b);
+      busy = false;
+      return;
+    }
+    sSwap();
+    moves--;
+    updateHud();
+    await cascade([a, b]);
+
+    if (stageScore >= target) {
+      sWin();
+      busy = false;
+      showOverlay('stage');
+      return;
+    }
+    if (moves <= 0) {
+      sOver();
+      busy = false;
+      showOverlay('over');
+      return;
+    }
+    if (!findHint()) await shuffleBoard();
+    busy = false;
+  }
+
+  function drawCandy(c, type, special, x, y, scale = 1, alpha = 1, t = 0) {
+    const cfg = TYPES[type];
+    const r = CELL * .39 * scale;
+    c.save();
+    c.globalAlpha = alpha;
+    c.translate(x, y + Math.sin(t * 2 + type) * 1.2);
+    if (special === 'rainbow') {
+      const g = c.createLinearGradient(-r, -r, r, r);
+      g.addColorStop(0, '#ff9ec4'); g.addColorStop(.25, '#ffd6a8'); g.addColorStop(.5, '#bdeebc');
+      g.addColorStop(.75, '#a8d4ff'); g.addColorStop(1, '#d4beff');
+      c.fillStyle = g;
+    } else {
+      const g = c.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r * 1.15);
+      g.addColorStop(0, '#fff'); g.addColorStop(.22, cfg.a); g.addColorStop(1, cfg.b);
+      c.fillStyle = g;
+    }
+    c.strokeStyle = 'rgba(255,255,255,.92)';
+    c.lineWidth = 2.4;
+    c.beginPath();
+    switch (cfg.shape) {
+      case 'heart': {
+        c.moveTo(0, r * .88);
+        c.bezierCurveTo(-r * 1.35, r * .05, -r * 1.15, -r * 1.05, -r * .45, -r * .9);
+        c.bezierCurveTo(-r * .12, -r * .85, 0, -r * .55, 0, -r * .45);
+        c.bezierCurveTo(0, -r * .55, r * .12, -r * .85, r * .45, -r * .9);
+        c.bezierCurveTo(r * 1.15, -r * 1.05, r * 1.35, r * .05, 0, r * .88);
+        break;
+      }
+      case 'star': {
+        for (let i = 0; i < 10; i++) {
+          const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .52 : r * 1.05;
+          const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+          if (!i) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.closePath();
+        break;
+      }
+      case 'diamond': {
+        c.moveTo(0, -r * 1.08); c.lineTo(r * .88, 0); c.lineTo(0, r * 1.08); c.lineTo(-r * .88, 0); c.closePath();
+        break;
+      }
+      case 'drop': {
+        c.moveTo(0, -r * 1.08);
+        c.bezierCurveTo(r * .95, -r * .05, r * .95, r * .95, 0, r * .95);
+        c.bezierCurveTo(-r * .95, r * .95, -r * .95, -r * .05, 0, -r * 1.08);
+        break;
+      }
+      case 'hex': {
+        for (let i = 0; i < 6; i++) {
+          const a = -Math.PI / 2 + i * Math.PI / 3;
+          const px = Math.cos(a) * r, py = Math.sin(a) * r;
+          if (!i) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.closePath();
+        break;
+      }
+      case 'flower': {
+        for (let i = 0; i < 40; i++) {
+          const a = i / 40 * Math.PI * 2;
+          const rr = r * (.78 + .22 * Math.cos(5 * a));
+          const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+          if (!i) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.closePath();
+        break;
+      }
+    }
+    c.fill(); c.stroke();
+
+    // 광택
+    c.beginPath();
+    c.ellipse(-r * .3, -r * .38, r * .24, r * .12, -.45, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.fill();
+
+    // 특수 캔디 표시
+    if (special === 'row' || special === 'col') {
+      c.save();
+      c.globalAlpha = alpha;
+      c.rotate(special === 'row' ? 0 : Math.PI / 2);
+      c.fillStyle = 'rgba(255,255,255,.78)';
+      c.fillRect(-r * .85, -r * .13, r * 1.7, r * .26);
+      c.fillStyle = '#e86fa4';
+      c.beginPath(); c.moveTo(r * .92, 0); c.lineTo(r * .55, -r * .32); c.lineTo(r * .55, r * .32); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(-r * .92, 0); c.lineTo(-r * .55, -r * .32); c.lineTo(-r * .55, r * .32); c.closePath(); c.fill();
+      c.restore();
+    } else if (special === 'bomb') {
+      c.strokeStyle = '#fff'; c.lineWidth = 2.5;
+      c.beginPath(); c.arc(0, 0, r * 1.16, 0, Math.PI * 2); c.stroke();
+      c.font = 'bold 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#e86fa4'; c.fillText('✦', 0, 1);
+    } else if (special === 'rainbow') {
+      c.font = 'bold 15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#fff'; c.strokeStyle = '#e86fa4'; c.lineWidth = 2;
+      c.strokeText('✦', 0, 1); c.fillText('✦', 0, 1);
+    }
+    c.restore();
+  }
+
+  function roundRectPath(x, y, w, h, rad) {
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function render(now) {
+    const t = now / 1000;
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    // 보드 칸 배경
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      roundRectPath(PAD + c * CELL + 3, PAD + r * CELL + 3, CELL - 6, CELL - 6, 12);
+      ctx.fillStyle = (r + c) % 2 ? 'rgba(255,255,255,.58)' : 'rgba(255,236,246,.55)';
+      ctx.fill();
+    }
+    // 선택 / 힌트 표시
+    const pulse = .55 + .45 * Math.sin(t * 7);
+    const marks = [];
+    if (selected) marks.push({ ...selected, color: `rgba(232,111,164,${.55 + .35 * pulse})` });
+    if (hintPair && now < hintUntil) {
+      marks.push({ ...hintPair.a, color: `rgba(154,122,214,${.4 + .5 * pulse})` });
+      marks.push({ ...hintPair.b, color: `rgba(154,122,214,${.4 + .5 * pulse})` });
+    }
+    for (const m of marks) {
+      ctx.save();
+      roundRectPath(PAD + m.c * CELL + 2, PAD + m.r * CELL + 2, CELL - 4, CELL - 4, 13);
+      ctx.strokeStyle = m.color; ctx.lineWidth = 3.2; ctx.stroke();
+      ctx.restore();
+    }
+    // 캔디
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const ch = grid[r][c];
+      if (ch) drawCandy(ctx, ch.type, ch.special, ch.x, ch.y, ch.scale, ch.alpha, t);
+    }
+    // 파티클
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.max);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // 점수 텍스트
+    for (const f of floats) {
+      ctx.globalAlpha = Math.min(1, f.life * 1.6);
+      ctx.font = `800 ${f.size}px "Apple SD Gothic Neo", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3.5; ctx.strokeStyle = '#fff';
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1; ctx.textAlign = 'left';
+  }
+
+  function frame(now) {
+    const tweensNow = tweens;
+    tweens = [];
+    for (const tw of tweensNow) {
+      const p = Math.min(1, (now - tw.start) / tw.ms);
+      tw.fn(p);
+      if (p >= 1) tw.done(); else tweens.push(tw);
+    }
+    for (const p of particles) {
+      p.vy += 420 * (1 / 60); p.x += p.vx * (1 / 60); p.y += p.vy * (1 / 60); p.life -= 1 / 60;
+    }
+    particles = particles.filter(p => p.life > 0);
+    for (const f of floats) { f.y -= 34 * (1 / 60); f.life -= 1 / 60; }
+    floats = floats.filter(f => f.life > 0);
+    if (playing && !busy && now - lastInput > 9000 && now > hintUntil) showHint(false);
+    render(now);
+    requestAnimationFrame(frame);
+  }
+
+  function showOverlay(kind) {
+    ovResult.style.display = kind === 'play' ? 'none' : 'flex';
+    if (kind === 'stage') {
+      ovTitle.textContent = `스테이지 ${stage} 클리어! 🎉`;
+      ovDesc.innerHTML = '너무 똑똑해요 💗<br>다음 스테이지도 찰지게 풀어봐요!';
+      ovScore.textContent = score;
+      ovBest.textContent = best;
+      startBtn.textContent = `스테이지 ${stage + 1} 시작 ♡`;
+    } else if (kind === 'over') {
+      ovTitle.textContent = '이동 횟수 끝! 🍬';
+      ovDesc.innerHTML = stageScore >= target * .7 ? '아깝다! 조금만 더했면 클리어예요 ✨' : '천천히 콤보를 노려보면 더 잘할 수 있어요 🩷';
+      ovScore.textContent = score;
+      ovBest.textContent = best;
+      startBtn.textContent = '다시 하기 ♡';
+    }
+    overlay.classList.remove('hidden');
+  }
+
+  function startNew() {
+    stage = 1; moves = 20; score = 0; stageScore = 0; target = 600;
+    selected = null; hintPair = null; busy = false;
+    particles = []; floats = []; tweens = [];
+    fillFresh();
+    updateHud();
+    overlay.classList.add('hidden');
+    playing = true;
+    lastInput = performance.now();
+  }
+
+  function nextStage() {
+    stage++;
+    moves = 20; stageScore = 0; target = 600 + (stage - 1) * 400;
+    selected = null; hintPair = null; busy = false;
+    particles = []; floats = [];
+    fillFresh();
+    updateHud();
+    overlay.classList.add('hidden');
+    playing = true;
+    lastInput = performance.now();
+  }
+
+  function showHint(withSound = true) {
+    if (!playing || busy) return;
+    hintPair = findHint();
+    hintUntil = performance.now() + 2600;
+    lastInput = performance.now();
+    if (withSound) sHint();
+    if (!hintPair) shuffleBoard();
+  }
+
+  function cellFromEvent(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width * SIZE - PAD;
+    const y = (e.clientY - rect.top) / rect.height * SIZE - PAD;
+    const c = Math.floor(x / CELL), r = Math.floor(y / CELL);
+    if (r < 0 || r >= N || c < 0 || c >= N) return null;
+    return { r, c };
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const cell = cellFromEvent(e);
+    if (!cell || !playing || busy) return;
+    lastInput = performance.now(); hintPair = null;
+    if (selected && Math.abs(selected.r - cell.r) + Math.abs(selected.c - cell.c) === 1) {
+      attemptSwap(selected, cell);
+      selected = null; dragStart = null;
+    } else {
+      selected = cell;
+      dragStart = { cell, x: e.clientX, y: e.clientY };
+    }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!dragStart || !playing || busy) return;
+    if (Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) < 16) return;
+    const cell = cellFromEvent(e);
+    const a = dragStart.cell;
+    dragStart = null;
+    if (cell && Math.abs(a.r - cell.r) + Math.abs(a.c - cell.c) === 1) {
+      attemptSwap(a, cell);
+    }
+  });
+
+  window.addEventListener('pointerup', () => { dragStart = null; });
+
+  startBtn.addEventListener('click', () => {
+    if (overlay.classList.contains('hidden')) return;
+    if (ovTitle.textContent.includes('클리어')) nextStage(); else startNew();
+  });
+  hintBtn.addEventListener('click', () => showHint());
+  restartBtn.addEventListener('click', startNew);
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔔' : '🔕';
+  });
+
+  fillFresh();
+  updateHud();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

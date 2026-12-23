@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>여쿨 뷰티 카드뉴스 생성기 🩷</title>
+<style>
+  :root {
+    --pink: #ff9ec4;
+    --pink-deep: #e86fa4;
+    --lavender: #d6c4ff;
+    --sky: #bedfff;
+    --ink: #6b4c63;
+    --ink-soft: #a2859b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 20px;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 14%, #ffe1ef 0 22%, transparent 45%),
+      radial-gradient(circle at 90% 12%, #e6ddff 0 20%, transparent 42%),
+      radial-gradient(circle at 84% 90%, #d9f1ff 0 22%, transparent 45%),
+      linear-gradient(135deg, #fff0f7 0%, #f5ecff 50%, #eaf7ff 100%);
+  }
+  .deco { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .deco span { position: absolute; border-radius: 50%; opacity: .45; }
+  .deco span:nth-child(1) { width: 90px; height: 90px; left: 4%; top: 72%; background: #ffd8ea; }
+  .deco span:nth-child(2) { width: 50px; height: 50px; right: 6%; top: 20%; background: #dcd2ff; }
+  .deco span:nth-child(3) { width: 36px; height: 36px; left: 15%; top: 10%; background: #d2ecff; }
+
+  .app {
+    position: relative; max-width: 1060px; margin: 0 auto;
+    padding: 22px 24px 24px; border-radius: 32px;
+    background: rgba(255,255,255,.88); border: 2px solid #ffd7e8;
+    box-shadow: 0 18px 48px rgba(214,139,180,.22), inset 0 1px 0 #fff;
+    backdrop-filter: blur(10px);
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 22px; color: #d96a9c; letter-spacing: -.5px; }
+  h1 small { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+  .badge {
+    padding: 7px 14px; border-radius: 99px; font-size: 11px; font-weight: 800; color: #fff;
+    background: linear-gradient(90deg, #ffb3d2, #cdb8ff);
+    box-shadow: 0 5px 14px rgba(244,116,168,.28);
+  }
+
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+  .seg { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #fff3fa; border: 1.5px solid #ffe0ee; }
+  .seg button {
+    border: 0; padding: 8px 15px; border-radius: 12px; background: transparent;
+    font-family: inherit; font-size: 12px; font-weight: 700; color: var(--ink-soft); cursor: pointer;
+    transition: all .16s;
+  }
+  .seg button.active {
+    background: linear-gradient(90deg, #ff9ec4, #d8b4ff); color: #fff;
+    box-shadow: 0 4px 12px rgba(244,116,168,.28);
+  }
+
+  .layout { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(300px, 1.05fr); gap: 20px; align-items: start; }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    padding: 16px; border-radius: 24px; background: #fff9fc; border: 1.5px solid #ffe3ef;
+    max-height: 78vh; overflow-y: auto;
+  }
+  .card-title-field { margin-bottom: 14px; }
+  label { display: block; font-size: 11px; font-weight: 700; color: var(--ink-soft); margin: 0 0 5px; }
+  input[type="text"], input[type="number"] {
+    width: 100%; padding: 9px 12px; border-radius: 12px;
+    border: 1.5px solid #ffdceb; background: #fff; font-family: inherit; font-size: 13px; color: var(--ink);
+    outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  input[type="text"]:focus, input[type="number"]:focus {
+    border-color: #ff9ec4; box-shadow: 0 0 0 3px rgba(255,158,196,.18);
+  }
+  .item-box {
+    padding: 13px; border-radius: 18px; background: #fff; border: 1.5px solid #ffe6f0; margin-bottom: 12px;
+  }
+  .item-box.b { border-color: #e2d7ff; }
+  .item-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; font-size: 12px; font-weight: 800; color: #d96a9c;
+  }
+  .item-box.b .item-head { color: #9a7ad6; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+  .field { margin-bottom: 10px; }
+  .chips-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  input[type="color"] {
+    width: 34px; height: 34px; padding: 2px; border-radius: 10px; cursor: pointer;
+    border: 1.5px solid #ffdceb; background: #fff;
+  }
+  .rating-row { display: flex; align-items: center; gap: 10px; }
+  input[type="range"] { flex: 1; accent-color: #f474a8; }
+  .rating-val { font-size: 15px; font-weight: 900; color: var(--pink-deep); min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+  .stars-preview { color: #ff9ec4; letter-spacing: 1px; font-size: 13px; }
+
+  .preview { display: grid; justify-items: center; gap: 12px; }
+  .preview-label { font-size: 11px; color: var(--ink-soft); }
+  #preview {
+    display: block; width: 100%; max-width: 390px; height: auto;
+    border-radius: 18px; border: 1.5px solid #ffe0ee;
+    box-shadow: 0 14px 34px rgba(214,139,180,.22);
+  }
+  .downloads { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: 100%; }
+  .btn {
+    border: 0; padding: 11px 18px; border-radius: 99px;
+    background: linear-gradient(90deg, #ff9ec4, #d8b4ff); color: #fff;
+    font-size: 12px; font-weight: 800; font-family: inherit; cursor: pointer;
+    box-shadow: 0 7px 18px rgba(244,116,168,.32); transition: transform .15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: scale(.96); }
+  .btn.soft { background: linear-gradient(90deg, #b9ddff, #d9c4ff); box-shadow: 0 7px 18px rgba(154,186,240,.3); }
+  #toast { font-size: 11px; color: var(--pink-deep); min-height: 16px; text-align: center; }
+  /* 전체 목록으로 돌아가기 */
+  .back-home {
+    display: inline-flex; align-items: center; gap: 4px;
+    width: fit-content; margin-bottom: 10px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: rgba(255,255,255,.92);
+    border: 1.5px solid #ffd0e4;
+    color: #d96a9c;
+    font-size: 12px; font-weight: 800;
+    font-family: inherit;
+    text-decoration: none;
+    box-shadow: 0 3px 10px rgba(244,116,168,.18);
+    transition: transform .15s, background .15s;
+  }
+  .back-home:hover { background: #fff1f8; transform: translateY(-1px); }
+</style>
+</head>
+<body>
+<div class="deco"><span></span><span></span><span></span></div>
+
+<main class="app">
+  <a class="back-home" href="../" aria-label="전체 목록으로 돌아가기">← 목록으로</a>
+  <header>
+    <h1>🎀 여쿨 뷰티 카드뉴스 생성기<small>인스타 4:5 · 네이버 블로그 대표 썸네일 PNG 생성기</small></h1>
+    <div class="badge">🩷 PASTEL CARD MAKER</div>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" id="formatSeg">
+      <button data-fmt="insta" class="active">📱 인스타 4:5 (1080×1350)</button>
+      <button data-fmt="naver">🖥 네이버 썸네일 (1200×630)</button>
+    </div>
+    <div class="seg" id="modeSeg">
+      <button data-mode="single" class="active">💗 단일 제품</button>
+      <button data-mode="compare">⚖️ 2개 좌우 비교</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="card-title-field">
+        <label for="cardTitle">카드 상단 제목</label>
+        <input id="cardTitle" type="text" maxlength="30">
+      </div>
+      <div id="forms"></div>
+    </section>
+
+    <section class="preview">
+      <div class="preview-label" id="previewLabel">미리보기 · 인스타 4:5</div>
+      <canvas id="preview" width="1080" height="1350"></canvas>
+      <div class="downloads">
+        <button id="dlInsta" class="btn">📥 인스타 4:5 PNG 저장</button>
+        <button id="dlNaver" class="btn soft">📥 네이버 썸네일 PNG 저장</button>
+      </div>
+      <div id="toast"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  const FONT = '"Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", sans-serif';
+  const SIZES = { insta: [1080, 1350], naver: [1200, 630] };
+
+  const defaultItem = (name, price, hex, review, rating) => ({ name, price, hex, review, rating });
+
+  const state = {
+    format: 'insta',
+    mode: 'single',
+    title: "오늘의 여쿨 뷰티 픽",
+    items: [
+      defaultItem('롬앤 쥬시 래스팅 틴트 #베어그레이프', '13,000원', ['#C9A7D8', '#E7B8D0', '#F2D5E2'], '여쿨 피부에 착 붙는 은은한 라벤더 핑크 ✨', 4.5),
+      defaultItem('페리페라 잉크 무드 글로이 틴트 #핑크시럽', '12,000원', ['#FFB3D2', '#FFC9DF', '#F7E1EA'], '맑고 탱글한 광택으로 생기가 돌아요 🩷', 4.0)
+    ]
+  };
+
+  const formsEl = document.getElementById('forms');
+  const titleEl = document.getElementById('cardTitle');
+  const preview = document.getElementById('preview');
+  const pctx = preview.getContext('2d');
+  const previewLabel = document.getElementById('previewLabel');
+  const toast = document.getElementById('toast');
+
+  function normalizeHex(v) {
+    let h = (v || '').trim().replace(/^#/, '');
+    if (/^[0-9a-fA-F]{3}$/.test(h)) h = h.split('').map(c => c + c).join('');
+    return /^[0-9a-fA-F]{6}$/.test(h) ? '#' + h.toUpperCase() : '#FFB3D2';
+  }
+
+  function formatPrice(v) {
+    const s = (v || '').trim();
+    if (!s) return '가격 미정';
+    const digits = s.replace(/[^\d]/g, '');
+    if (digits && /^[\d,\s원₩]*$/.test(s)) return '₩' + Number(digits).toLocaleString('ko-KR');
+    return s;
+  }
+
+  function buildForms() {
+    titleEl.value = state.title;
+    const count = state.mode === 'compare' ? 2 : 1;
+    formsEl.innerHTML = '';
+    for (let i = 0; i < count; i++) {
+      const it = state.items[i];
+      const box = document.createElement('div');
+      box.className = 'item-box' + (i === 1 ? ' b' : '');
+      box.innerHTML = `
+        <div class="item-head"><span>${state.mode === 'compare' ? (i === 0 ? '⚖️ 제품 A · 왼쪽' : '⚖️ 제품 B · 오른쪽') : '💄 제품 정보'}</span><span class="stars-preview" id="starsTxt${i}"></span></div>
+        <div class="field"><label>제품명</label><input type="text" data-i="${i}" data-k="name" maxlength="44"></div>
+        <div class="row">
+          <div class="field"><label>가격</label><input type="text" data-i="${i}" data-k="price" maxlength="20"></div>
+          <div class="field"><label>평점 (1.0 ~ 5.0)</label><div class="rating-row"><input type="range" min="1" max="5" step="0.5" data-i="${i}" data-k="rating"><span class="rating-val" id="ratVal${i}"></span></div></div>
+        </div>
+        <div class="field">
+          <label>컬러칩 (HEX)</label>
+          <div class="chips-row">${it.hex.map((h, j) => `<input type="color" data-i="${i}" data-hex="${j}" value="${normalizeHex(h)}">`).join('')}</div>
+          <input type="text" data-i="${i}" data-k="hex" placeholder="#C9A7D8, #E7B8D0, #F2D5E2">
+        </div>
+        <div class="field"><label>한줄평</label><input type="text" data-i="${i}" data-k="review" maxlength="60"></div>
+      `;
+      formsEl.appendChild(box);
+      box.querySelector('[data-k="name"]').value = it.name;
+      box.querySelector('[data-k="price"]').value = it.price;
+      box.querySelector('[data-k="hex"]').value = it.hex.join(', ');
+      box.querySelector('[data-k="rating"]').value = it.rating;
+      box.querySelector('[data-k="review"]').value = it.review;
+      updateRatingLabel(i);
+    }
+  }
+
+  function updateRatingLabel(i) {
+    const r = state.items[i].rating;
+    document.getElementById('ratVal' + i).textContent = r.toFixed(1);
+    document.getElementById('starsTxt' + i).textContent = '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '') + '☆'.repeat(5 - Math.ceil(r));
+  }
+
+  formsEl.addEventListener('input', e => {
+    const el = e.target;
+    const i = Number(el.dataset.i);
+    if (el.dataset.hex !== undefined) {
+      state.items[i].hex[Number(el.dataset.hex)] = normalizeHex(el.value);
+      const txt = formsEl.querySelector(`[data-i="${i}"][data-k="hex"]`);
+      if (txt) txt.value = state.items[i].hex.join(', ');
+    } else {
+      const k = el.dataset.k;
+      if (k === 'hex') {
+        const parsed = el.value.split(/[,\s]+/).map(normalizeHex).filter(Boolean).slice(0, 5);
+        state.items[i].hex = parsed.length ? parsed : ['#FFB3D2'];
+        formsEl.querySelectorAll(`input[type="color"][data-i="${i}"]`).forEach((picker, j) => {
+          if (state.items[i].hex[j]) picker.value = state.items[i].hex[j];
+        });
+      } else if (k === 'rating') {
+        state.items[i].rating = Number(el.value);
+        updateRatingLabel(i);
+      } else {
+        state.items[i][k] = el.value;
+      }
+    }
+    drawPreview();
+  });
+
+  titleEl.addEventListener('input', () => { state.title = titleEl.value; drawPreview(); });
+
+  document.getElementById('formatSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.format = b.dataset.fmt;
+    document.querySelectorAll('#formatSeg button').forEach(x => x.classList.toggle('active', x === b));
+    previewLabel.textContent = '미리보기 · ' + (state.format === 'insta' ? '인스타 4:5 (1080×1350)' : '네이버 썸네일 (1200×630)');
+    drawPreview();
+  });
+
+  document.getElementById('modeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.mode = b.dataset.mode;
+    document.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('active', x === b));
+    buildForms();
+    drawPreview();
+  });
+
+  // ---------- Canvas drawing helpers ----------
+  function rr(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function wrap(c, text, x, y, maxW, lineH, maxLines) {
+    const chars = [...(text || '')];
+    let line = '', count = 0, cy = y;
+    for (let i = 0; i < chars.length; i++) {
+      const test = line + chars[i];
+      if (c.measureText(test).width > maxW && line) {
+        count++;
+        if (count >= maxLines) {
+          c.fillText(line.slice(0, -1) + '…', x, cy);
+          return cy + lineH;
+        }
+        c.fillText(line, x, cy);
+        cy += lineH;
+        line = chars[i];
+      } else line = test;
+    }
+    if (line) { c.fillText(line, x, cy); cy += lineH; }
+    return cy;
+  }
+
+  function starPath(c, x, y, r) {
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * .45 : r;
+      const px = x + Math.cos(a) * rr2, py = y + Math.sin(a) * rr2;
+      if (!i) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath();
+  }
+
+  function drawStars(c, x, y, size, rating, accent) {
+    for (let i = 0; i < 5; i++) {
+      const sx = x + i * (size * 2.35);
+      starPath(c, sx, y, size);
+      c.fillStyle = 'rgba(232,111,164,.14)'; c.fill();
+      if (rating >= i + 1) {
+        starPath(c, sx, y, size); c.fillStyle = accent; c.fill();
+      } else if (rating >= i + 0.5) {
+        c.save();
+        c.beginPath(); c.rect(sx - size, y - size, size, size * 2); c.clip();
+        starPath(c, sx, y, size); c.fillStyle = accent; c.fill();
+        c.restore();
+      }
+      starPath(c, sx, y, size);
+      c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = Math.max(1.5, size * .1); c.stroke();
+    }
+  }
+
+  function drawChips(c, x, y, hexes, r, showHex, accent) {
+    let cx = x;
+    hexes.forEach(h => {
+      c.save();
+      c.shadowColor = 'rgba(214,139,180,.28)'; c.shadowBlur = r * .5; c.shadowOffsetY = r * .15;
+      c.beginPath(); c.arc(cx + r, y + r, r, 0, Math.PI * 2);
+      c.fillStyle = h; c.fill();
+      c.restore();
+      c.strokeStyle = '#fff'; c.lineWidth = Math.max(3, r * .13);
+      c.beginPath(); c.arc(cx + r, y + r, r, 0, Math.PI * 2); c.stroke();
+      if (showHex) {
+        c.fillStyle = accent; c.textAlign = 'center';
+        c.font = `600 ${Math.round(r * .62)}px ${FONT}`;
+        c.fillText(h.toUpperCase(), cx + r, y + r * 2 + r * 1.15);
+      }
+      cx += r * 2 + r * .7;
+    });
+    c.textAlign = 'left';
+    return cx - x;
+  }
+
+  function drawBackground(c, W, H, compact) {
+    const g = c.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#FFF0F7'); g.addColorStop(.48, '#F5EDFF'); g.addColorStop(1, '#E9F6FF');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+    // 파스텔 보케
+    const bokeh = (x, y, r, col) => {
+      c.save(); c.globalAlpha = .55;
+      const rg = c.createRadialGradient(x, y, r * .1, x, y, r);
+      rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = rg; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      c.restore();
+    };
+    bokeh(W * .08, H * .82, W * .36, '#FFD3E8');
+    bokeh(W * .92, H * .12, W * .32, '#DCD2FF');
+    bokeh(W * .85, H * .88, W * .28, '#CDEBFF');
+
+    const m = compact ? 28 : Math.round(W * .045);
+    rr(c, m, m, W - m * 2, H - m * 2, compact ? 34 : Math.round(W * .05));
+    c.fillStyle = 'rgba(255,255,255,.72)'; c.fill();
+    c.strokeStyle = '#FFD5E8'; c.lineWidth = compact ? 3 : Math.max(3, W * .003); c.stroke();
+
+    // 상단 브랜드 배지
+    const bw = compact ? 270 : Math.round(W * .32);
+    const bh = compact ? 36 : Math.round(W * .055);
+    const bY = m + (compact ? 18 : Math.round(W * .035));
+    rr(c, W / 2 - bw / 2, bY, bw, bh, bh / 2);
+    const bg = c.createLinearGradient(W / 2 - bw / 2, 0, W / 2 + bw / 2, 0);
+    bg.addColorStop(0, '#FF9EC4'); bg.addColorStop(1, '#C9AFFF');
+    c.fillStyle = bg; c.fill();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `800 ${Math.round(bh * .48)}px ${FONT}`;
+    c.fillText("🩷 BEAUTY PICK", W / 2, bY + bh / 2 + 1);
+    c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+
+    // 타이틀
+    const titleY = m + (compact ? 112 : Math.round(W * .145));
+    c.fillStyle = '#6B4C63'; c.textAlign = 'center';
+    c.font = `900 ${compact ? 42 : Math.round(W * .048)}px ${FONT}`;
+    c.fillText(state.title || "오늘의 여쿨 뷰티 픽", W / 2, titleY);
+    c.textAlign = 'left';
+    return {
+      m,
+      contentTop: m + (compact ? 142 : Math.round(W * .18)),
+      footY: H - m - (compact ? 14 : Math.round(W * .045))
+    };
+  }
+
+  function drawFooter(c, W, y, accent) {
+    c.fillStyle = accent; c.textAlign = 'center';
+    c.font = `600 ${Math.round(W * .017)}px ${FONT}`;
+    c.fillText('여쿨 파스텔 뷰티 노트 ✨', W / 2, y);
+    c.textAlign = 'left';
+  }
+
+  function drawSingleBlock(c, it, x, y, w, big, accent) {
+    const s = big ? 1 : .88;
+    // 메인 카드
+    const cardH = big ? w * 1.2 : w * 1.28;
+    rr(c, x, y, w, cardH, Math.round(w * .065));
+    c.fillStyle = 'rgba(255,255,255,.9)'; c.fill();
+    c.strokeStyle = '#FFE1EE'; c.lineWidth = Math.max(3, w * .004); c.stroke();
+
+    const px = x + w * .085, innerW = w * .83;
+    let cy = y + w * .14;
+
+    // 색상 분위기 띠
+    rr(c, px, cy, innerW, w * .045, w * .022);
+    const cg = c.createLinearGradient(px, cy, px + innerW, cy);
+    it.hex.forEach((h, i) => cg.addColorStop(i / Math.max(1, it.hex.length - 1), h));
+    c.fillStyle = cg; c.fill();
+    cy += w * .115;
+
+    // 제품명
+    c.fillStyle = '#5E4157';
+    c.font = `900 ${Math.round(w * .068 * s)}px ${FONT}`;
+    cy = wrap(c, it.name || '제품명을 입력해 주세요', px, cy, innerW, w * .088 * s, 2) + w * .03;
+
+    // 가격 + 평점 라인
+    c.fillStyle = accent;
+    c.font = `900 ${Math.round(w * .062)}px ${FONT}`;
+    c.fillText(formatPrice(it.price), px, cy);
+    const starSize = w * .026;
+    drawStars(c, px + innerW - starSize * 11.8, cy - starSize * .35, starSize, it.rating, '#F474A8');
+    c.fillStyle = '#A2859B'; c.textAlign = 'right';
+    c.font = `800 ${Math.round(w * .032)}px ${FONT}`;
+    c.fillText(it.rating.toFixed(1), px + innerW, cy + w * .075);
+    c.textAlign = 'left';
+    cy += w * .15;
+
+    // 컬러칩
+    c.fillStyle = '#A2859B';
+    c.font = `700 ${Math.round(w * .028)}px ${FONT}`;
+    c.fillText('COLOR CHIPS', px, cy);
+    cy += w * .03;
+    drawChips(c, px, cy, it.hex, w * .055, true, '#9A8196');
+    cy += w * .22;
+
+    // 한줄평 카드
+    const qh = w * .28;
+    rr(c, px, cy, innerW, qh, w * .04);
+    c.fillStyle = '#FFF3FA'; c.fill();
+    c.fillStyle = '#FF9EC4';
+    c.font = `900 ${Math.round(w * .09)}px ${FONT}`;
+    c.fillText('“', px + w * .03, cy + w * .11);
+    c.fillStyle = '#6B4C63';
+    c.font = `700 ${Math.round(w * .037 * s)}px ${FONT}`;
+    wrap(c, it.review || '한줄평을 입력해 주세요 ♡', px + w * .08, cy + w * .105, innerW - w * .12, w * .055 * s, 2);
+    return cardH;
+  }
+
+  function drawItemCompact(c, it, x, y, w, accent) {
+    const cardH = w * 1.75;
+    rr(c, x, y, w, cardH, Math.round(w * .075));
+    c.fillStyle = 'rgba(255,255,255,.92)'; c.fill();
+    c.strokeStyle = accent === '#E86FA4' ? '#FFE1EE' : '#E4DAFF';
+    c.lineWidth = Math.max(3, w * .005); c.stroke();
+
+    const px = x + w * .09, innerW = w * .82;
+    let cy = y + w * .13;
+
+    // A / B 라벨
+    rr(c, px, cy, w * .16, w * .075, w * .037);
+    c.fillStyle = accent; c.fill();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `900 ${Math.round(w * .044)}px ${FONT}`;
+    c.fillText(accent === '#E86FA4' ? 'A' : 'B', px + w * .08, cy + w * .038);
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    cy += w * .15;
+
+    // 색 띠
+    rr(c, px, cy, innerW, w * .042, w * .021);
+    const cg = c.createLinearGradient(px, cy, px + innerW, cy);
+    it.hex.forEach((h, i) => cg.addColorStop(i / Math.max(1, it.hex.length - 1), h));
+    c.fillStyle = cg; c.fill();
+    cy += w * .11;
+
+    c.fillStyle = '#5E4157'; c.font = `900 ${Math.round(w * .062)}px ${FONT}`;
+    cy = wrap(c, it.name || '제품명', px, cy, innerW, w * .082, 2) + w * .035;
+
+    c.fillStyle = accent; c.font = `900 ${Math.round(w * .058)}px ${FONT}`;
+    c.fillText(formatPrice(it.price), px, cy);
+    cy += w * .085;
+    drawStars(c, px, cy, w * .024, it.rating, '#F474A8');
+    c.fillStyle = '#A2859B'; c.textAlign = 'right';
+    c.font = `800 ${Math.round(w * .032)}px ${FONT}`;
+    c.fillText(it.rating.toFixed(1), px + innerW, cy + w * .008);
+    c.textAlign = 'left';
+    cy += w * .11;
+
+    drawChips(c, px, cy, it.hex, w * .048, false, accent);
+    cy += w * .16;
+
+    rr(c, px, cy, innerW, w * .36, w * .04);
+    c.fillStyle = accent === '#E86FA4' ? '#FFF3FA' : '#F6F2FF'; c.fill();
+    c.fillStyle = '#6B4C63'; c.font = `700 ${Math.round(w * .036)}px ${FONT}`;
+    wrap(c, it.review || '한줄평', px + w * .045, cy + w * .095, innerW - w * .09, w * .06, 2);
+    return cardH;
+  }
+
+  function drawLandscapeSingle(c, it, x, y, w, h) {
+    rr(c, x, y, w, h, 28);
+    c.fillStyle = 'rgba(255,255,255,.92)'; c.fill();
+    c.strokeStyle = '#FFE1EE'; c.lineWidth = 3; c.stroke();
+
+    // 왼쪽 컬러 무드 패널
+    const sw = w * .3, pad = 18;
+    rr(c, x + pad, y + pad, sw, h - pad * 2, 22);
+    const cg = c.createLinearGradient(x + pad, y + pad, x + pad + sw, y + h - pad);
+    it.hex.forEach((hh, i) => cg.addColorStop(i / Math.max(1, it.hex.length - 1), hh));
+    c.fillStyle = cg; c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke();
+
+    c.fillStyle = '#6B4C63'; c.textAlign = 'center';
+    c.font = `800 22px ${FONT}`;
+    c.fillText('여쿨 파스텔 무드', x + pad + sw / 2, y + h - pad - 88);
+    c.font = `700 17px ${FONT}`; c.fillStyle = '#8B6F83';
+    c.fillText(it.hex.map(hh => hh.toUpperCase()).join(' · '), x + pad + sw / 2, y + h - pad - 56);
+    c.textAlign = 'left';
+
+    const px = x + sw + pad * 2, pw = w - sw - pad * 3;
+    let cy = y + 72;
+    c.fillStyle = '#5E4157'; c.font = `900 40px ${FONT}`;
+    cy = wrap(c, it.name || '제품명을 입력해 주세요', px, cy, pw, 50, 2) + 12;
+    c.fillStyle = '#E86FA4'; c.font = `900 35px ${FONT}`;
+    c.fillText(formatPrice(it.price), px, cy);
+    drawStars(c, px + pw - 170, cy - 12, 13, it.rating, '#F474A8');
+    c.fillStyle = '#A2859B'; c.textAlign = 'right'; c.font = `800 19px ${FONT}`;
+    c.fillText(it.rating.toFixed(1), px + pw, cy + 8);
+    c.textAlign = 'left';
+    cy += 36;
+    const qh = 104;
+    rr(c, px, cy, pw, qh, 18); c.fillStyle = '#FFF3FA'; c.fill();
+    c.fillStyle = '#FF9EC4'; c.font = `900 48px ${FONT}`;
+    c.fillText('“', px + 14, cy + 54);
+    c.fillStyle = '#6B4C63'; c.font = `700 23px ${FONT}`;
+    wrap(c, it.review || '한줄평을 입력해 주세요 ♡', px + 56, cy + 44, pw - 76, 34, 2);
+  }
+
+  function drawLandscapeCompareCard(c, it, x, y, w, h, accent, label) {
+    rr(c, x, y, w, h, 26);
+    c.fillStyle = 'rgba(255,255,255,.94)'; c.fill();
+    c.strokeStyle = accent === '#E86FA4' ? '#FFE1EE' : '#E4DAFF'; c.lineWidth = 3; c.stroke();
+    const pad = 20, px = x + pad, pw = w - pad * 2;
+    let cy = y + pad;
+
+    rr(c, px, cy, 48, 34, 17); c.fillStyle = accent; c.fill();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `900 20px ${FONT}`;
+    c.fillText(label, px + 24, cy + 17);
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    cy += 50;
+
+    rr(c, px, cy, pw, 22, 11);
+    const cg = c.createLinearGradient(px, cy, px + pw, cy);
+    it.hex.forEach((hh, i) => cg.addColorStop(i / Math.max(1, it.hex.length - 1), hh));
+    c.fillStyle = cg; c.fill();
+    cy += 52;
+
+    c.fillStyle = '#5E4157'; c.font = `900 30px ${FONT}`;
+    cy = wrap(c, it.name || '제품명', px, cy, pw, 39, 2) + 10;
+    c.fillStyle = accent; c.font = `900 28px ${FONT}`;
+    c.fillText(formatPrice(it.price), px, cy);
+    drawStars(c, px + pw - 145, cy - 10, 11, it.rating, '#F474A8');
+    c.textAlign = 'right'; c.fillStyle = '#A2859B'; c.font = `800 17px ${FONT}`;
+    c.fillText(it.rating.toFixed(1), px + pw, cy + 5);
+    c.textAlign = 'left';
+    cy += 26;
+    drawChips(c, px, cy, it.hex, 20, false, accent);
+    cy += 60;
+    const qh = Math.max(74, y + h - cy - pad);
+    rr(c, px, cy, pw, qh, 16);
+    c.fillStyle = accent === '#E86FA4' ? '#FFF3FA' : '#F6F2FF'; c.fill();
+    c.fillStyle = '#6B4C63'; c.font = `700 20px ${FONT}`;
+    wrap(c, it.review || '한줄평', px + 16, cy + 38, pw - 32, 30, 2);
+  }
+
+  function drawCard(c, fmt) {
+    const [W, H] = SIZES[fmt];
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, W, H);
+    const compare = state.mode === 'compare';
+    const compact = fmt === 'naver';
+    const { m, contentTop, footY } = drawBackground(c, W, H, compact);
+    const innerW = W - m * 2 - W * .06;
+
+    if (!compact) {
+      if (!compare) {
+        const w = Math.min(innerW * .86, W * .72);
+        drawSingleBlock(c, state.items[0], (W - w) / 2, contentTop + H * .02, w, true, '#E86FA4');
+      } else {
+        const gap = W * .045, w = (innerW - gap) / 2;
+        const x0 = (W - (w * 2 + gap)) / 2, y = contentTop + H * .06;
+        drawItemCompact(c, state.items[0], x0, y, w, '#E86FA4');
+        drawItemCompact(c, state.items[1], x0 + w + gap, y, w, '#9A7AD6');
+        const vsR = W * .055;
+        c.beginPath(); c.arc(W / 2, y + w * 1.75 / 2, vsR, 0, Math.PI * 2);
+        c.fillStyle = '#fff'; c.fill();
+        c.strokeStyle = '#FFD1E6'; c.lineWidth = 5; c.stroke();
+        c.fillStyle = '#E86FA4'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = `900 ${Math.round(vsR * .68)}px ${FONT}`;
+        c.fillText('VS', W / 2, y + w * 1.75 / 2 + 2);
+        c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      }
+    } else {
+      const x0 = m + W * .03, y = contentTop + 8, w = innerW, h = footY - y - 20;
+      if (!compare) {
+        drawLandscapeSingle(c, state.items[0], x0, y, w, h);
+      } else {
+        const gap = 24, cw = (w - gap) / 2;
+        drawLandscapeCompareCard(c, state.items[0], x0, y, cw, h, '#E86FA4', 'A');
+        drawLandscapeCompareCard(c, state.items[1], x0 + cw + gap, y, cw, h, '#9A7AD6', 'B');
+      }
+    }
+    drawFooter(c, W, footY, '#A2859B');
+  }
+
+  function drawPreview() {
+    const [W, H] = SIZES[state.format];
+    preview.width = W; preview.height = H;
+    drawCard(pctx, state.format);
+  }
+
+  function download(fmt) {
+    const [W, H] = SIZES[fmt];
+    const off = document.createElement('canvas');
+    off.width = W; off.height = H;
+    drawCard(off.getContext('2d'), fmt);
+    off.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ddukki-beauty-${fmt === 'insta' ? 'insta-4x5' : 'naver-thumb'}.png`;
+      document.body.appendChild(a);
+      a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast.textContent = `🩷 ${fmt === 'insta' ? '인스타 4:5' : '네이버 썸네일'} PNG를 저장했어요!`;
+    }, 'image/png');
+  }
+
+  document.getElementById('dlInsta').addEventListener('click', () => download('insta'));
+  document.getElementById('dlNaver').addEventListener('click', () => download('naver'));
+
+  buildForms();
+  drawPreview();
+})();
+</script>
+</body>
+</html>
