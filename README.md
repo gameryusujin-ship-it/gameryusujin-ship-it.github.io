@@ -1,16 +1,17 @@
 # 🩷 미니게임 &amp; 실용 웹도구
 
-설치 없이 브라우저에서 바로 열어 쓰는 파스텔 톤 미니게임 3종, 실용 웹도구 3종, 매장·기념일 데모 2종입니다.
+설치 없이 브라우저에서 바로 열어 쓰는 파스텔 톤 미니게임 3종, 실용 웹도구 3종, 매장·기념일 데모 3종입니다.
 외부 라이브러리 없이 순수 HTML · CSS · JavaScript로만 만들었고, 모든 기록은 방문한 브라우저의 `localStorage`에만 저장됩니다.
 
 **🔗 라이브 주소: <https://gameryusujin-ship-it.github.io/>**
 
-## 🏪 매장·기념일 데모 2종
+## 🏪 매장·기념일 데모 3종
 
 | 앱 | 바로가기 | 설명 |
 | --- | --- | --- |
 | 🌸 카페 블라썸 QR 룰렛 쿠폰 이벤트 | <https://gameryusujin-ship-it.github.io/cafe-roulette/> | 매장 QR로 여는 오픈 기념 룰렛 — 쿠폰 번호 발급 · 1인 1회 제한 · 직원 확인 모달 데모 |
 | 💌 우리의 100일 기념일 웹페이지 | <https://gameryusujin-ship-it.github.io/couple-letter/> | 시작일을 바꾸면 D-day가 자동 계산되는 기념일 페이지 — 편지 봉투 애니메이션 · 추억 타임라인 · 미니 퀴즈 · BGM/효과음 데모 |
+| 🥐 포레스트 베이크 스크래치 쿠폰 | <https://gameryusujin-ship-it.github.io/bakery-scratch/> | 은박을 긁어 당첨 확인 — 쿠폰 번호 발급 · 1인 1회 제한 · 직원 확인 모달 · 데모 리셋 · 효과음 데모 |
 
 ## 🎮 미니게임 3종
 
@@ -35,6 +36,7 @@
 ├── index.html        # 전체 목록 허브 페이지
 ├── cafe-roulette/    # 카페 블라썸 QR 룰렛 쿠폰 이벤트 데모
 ├── couple-letter/    # 우리의 100일 기념일 웹페이지 데모
+├── bakery-scratch/   # 포레스트 베이크 스크래치 쿠폰 이벤트 데모
 ├── heart-catch/      # 하트 잡기 10초 챌린지
 ├── pastel-merge/     # 파스텔 젤리 합치기
 ├── candy-match/      # 파스텔 캔디 3매치 퍼즐
