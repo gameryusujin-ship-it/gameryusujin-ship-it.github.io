@@ -596,7 +596,7 @@ body[data-tab="C"]{--accent:#B8431A;--accentD:#A63A15}
         <a class="ghost" id="revKakao" target="_blank" rel="noopener">카카오 후기 더 보기 <svg class="ic"><use href="#i-arrow"/></svg></a>
       </div>
       <p class="tiny-center">리뷰는 실제 손님이 남긴 후기를 줄여 실었어요. 더 많은 후기는 네이버, 카카오에서 볼 수 있어요</p>
-      <p class="visit-note">일요일, 공휴일 정기 휴무 / 1월 1, 2, 3일 임시 휴무 / 재료 소진 시 조기 마감</p>
+      <p class="visit-note">12월 25일(성탄절) 정상 영업 / 일요일, 공휴일 정기 휴무 / 1월 1, 2, 3일 임시 휴무 / 재료 소진 시 조기 마감</p>
     </div>
   </section>
 
@@ -730,6 +730,7 @@ body[data-tab="C"]{--accent:#B8431A;--accentD:#A63A15}
           <li><span>토요일</span><b>09:00 – 15:00 (마지막 주문 14:30)</b></li>
           <li><span>정기 휴무</span><b>일요일, 공휴일</b></li>
           <li><span>임시 휴무</span><b>1월 1, 2, 3일 (새해)</b></li>
+          <li><span>성탄절</span><b>12월 25일 정상 영업</b></li>
         </ul>
         <div class="warn"><svg class="ic"><use href="#i-phone"/></svg><span>명절과 집안 일정 등 변동 휴무는 아래 달력이나 전화로 확인해 주세요.</span></div>
         <div class="hcal" id="holCal" aria-label="휴무 달력">
@@ -930,7 +931,7 @@ $('mapGoogle').href = STORE.maps.google;
 $('revNaver').href = STORE.maps.reviewsNaver;
 $('revKakao').href = STORE.maps.reviewsKakao;
 $('aAddr').innerHTML = '대전 유성구 문화원로 49<br>인산빌딩 1층 102호 (궁동)';
-$('aHours').innerHTML = '월~금 09:00 – 20:00<br>쉬는 시간 14:00 – 17:00, 마지막 주문 19:30<br>토요일 09:00 – 15:00, 마지막 주문 14:30<br>일요일, 공휴일 휴무<br><b>1월 1, 2, 3일 임시 휴무</b>';
+$('aHours').innerHTML = '월~금 09:00 – 20:00<br>쉬는 시간 14:00 – 17:00, 마지막 주문 19:30<br>토요일 09:00 – 15:00, 마지막 주문 14:30<br>일요일, 공휴일 휴무<br><b>12월 25일(성탄절) 정상 영업</b><br><b>1월 1, 2, 3일 임시 휴무</b>';
 $('aPhone').textContent = STORE.phone;
 $('aBaekban').textContent = won(STORE.prices.baekban);
 $('aStamps').innerHTML = STORE.stamps.map(s => `<span class="stamp">${esc(s)}</span>`).join('');
